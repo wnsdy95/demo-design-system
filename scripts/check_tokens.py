@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check the design tokens in tokens.css against DESIGN.md section 3.
+"""Check the design tokens in tokens.css against DESIGN.md, and the facts of
+DESIGN.md section 4 that a script can check.
 
-What it checks (DESIGN.md §3.1, §3.2.6, §3.2.8):
+What it checks (DESIGN.md §3.1, §3.2.6, §3.2.8, §4, D-034, D-049):
 
 1. Values. Every token in tokens.css appears in a DESIGN.md §3 token table with
    the same value (light, dark and reduced motion), every token in those tables
@@ -17,6 +18,20 @@ What it checks (DESIGN.md §3.1, §3.2.6, §3.2.8):
    4.5:1.
 5. Tables. The generated tables pasted in DESIGN.md match what this script
    computes.
+6. Rules. Every rule (U1, COLOR-01, ...) has a Good and a Bad example with a
+   "Why", a prefix listed in §0.1, and an ID used once.
+7. Components (§4.1 to §4.10). Each entry has the ten template parts in order;
+   every state in a States table exists in §1.6 under its kind, and every
+   component state belongs to one component and collides with nothing.
+8. Status indicator (§4.0.1). Every session and step state appears once, with
+   its own color token, the tone that token resolves to, an icon that exists,
+   and the §1.6.1 label; the interaction table covers §1.6.3.
+9. Icons (§4.0.2). The sprite follows the drawing rules, draws nothing in the
+   outer unit, every icon §4 names exists, and any two status icons, and any
+   two chart markers, differ in at least 15% of their ink when rasterized.
+10. Raw values and layout. §4 has no raw colors, and no lengths or durations
+   except breakpoint values in media queries; step detail keeps at least
+   --size-region-detail-min at both breakpoints.
 
 Usage:
     python3 -I scripts/check_tokens.py          check, and print the tables
@@ -31,6 +46,8 @@ import itertools
 import math
 import re
 import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -199,7 +216,7 @@ EXPECTED_COLOR_SCHEME = {ROOT_BLOCK: "light", DARK_MEDIA_BLOCK: "dark", DARK_ATT
 # Command-line flags such as --write do not match, and neither do patterns
 # such as --color-tone-* or --color-step-{state}.
 TOKEN_REFERENCE = re.compile(
-    r"(?<![\w-])(--(?:color|font|type|space|size|radius|border-width|outline|shadow|z|motion)"
+    r"(?<![\w-])(--(?:color|font|type|space|size|radius|border-width|outline|shadow|z|motion|breakpoint|dash|time)"
     r"-[a-z0-9-]*[a-z0-9])(?![a-z0-9*{-])")
 
 
@@ -420,6 +437,9 @@ def required_pairs():
     pairs += [("--color-selection-indicator", bg, "non-text") for bg in (
         "--color-selection-bg", "--color-surface-subtle", "--color-surface-base")]
     pairs += [(c, "--color-surface-base", "non-text") for c in CATEGORICAL + ("--color-data-highlight",)]
+    # Series swatches in chart tooltips (§4.6) and the upload area's drag-over border (§4.1).
+    pairs += [(c, "--color-surface-raised", "non-text") for c in CATEGORICAL + ("--color-data-highlight",)]
+    pairs.append(("--color-accent-fill", "--color-selection-bg", "non-text"))
     pairs += [("--color-text-disabled", bg, "exempt") for bg in (
         "--color-surface-base", "--color-surface-subtle")]
     return pairs
@@ -575,13 +595,575 @@ def check_scales(themed, failures):
 # ---------------------------------------------------------------- main
 
 
+# ------------------------------------------------ section 4 (stage 3, D-049)
+
+TEMPLATE_PARTS = ("Purpose", "Anatomy", "Tokens", "Variants", "States", "Behavior",
+                  "Content", "Accessibility", "Don'ts", "Rules and examples")
+STATE_KINDS = ("session", "step", "interaction", "component")
+ICON_DIFF_MIN = 0.15   # share of combined ink two status icons or markers must differ in (§4.0.2)
+SVG_NS = "{http://www.w3.org/2000/svg}"
+SVG_NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?|[MLHVACZmlhvacz]")
+RAW_LENGTH = re.compile(r"(?<![\w.-])(\d+(?:\.\d+)?)(px|rem|em|ms|ch|vh|vw|vmin|vmax|pt)\b")
+RAW_HEX = re.compile(r"(?<![\w&#])#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})(?![\w-])")
+RAW_FUNCTION = re.compile(r"\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\(")
+ICON_REFERENCE = re.compile(r"(?<![\w-])((?:icon|marker)-[a-z0-9]+(?:-[a-z0-9]+)*)")
+RULE_HEADING = re.compile(r"\*\*(U\d+|[A-Z]+-\d{2}) — ")
+
+
+def markdown_tables(text):
+    """Every table in text whose lines start at the margin: (header, rows)."""
+    lines = text.splitlines()
+    tables, i = [], 0
+    while i < len(lines):
+        if (lines[i].startswith("|") and i + 1 < len(lines)
+                and re.fullmatch(r"\|[-:| ]+\|", lines[i + 1].strip())):
+            header = [h.lower() for h in table_cells(lines[i])]
+            rows, i = [], i + 2
+            while i < len(lines) and lines[i].startswith("|"):
+                rows.append(dict(zip(header, table_cells(lines[i]))))
+                i += 1
+            tables.append((header, rows))
+        else:
+            i += 1
+    return tables
+
+
+def code_spans(cell):
+    return re.findall(r"`([^`]+)`", cell)
+
+
+def between(text, start, end):
+    i = text.find(start)
+    if i < 0:
+        return ""
+    j = text.find(end, i + len(start))
+    return text[i:] if j < 0 else text[i:j]
+
+
+def state_lists(doc, failures):
+    """§1.6.1 to §1.6.3: names by kind, and the session states' example labels."""
+    lists, labels = {}, {}
+    for kind, heading in (("session", "\n#### 1.6.1 "), ("step", "\n#### 1.6.2 "),
+                          ("interaction", "\n#### 1.6.3 ")):
+        block = between(doc, heading, "\n#### ")
+        names = []
+        for header, rows in markdown_tables(block):
+            if header and header[0] == "state":
+                for row in rows:
+                    name = unquote(row["state"])
+                    names.append(name)
+                    if kind == "session":
+                        labels[name] = row.get("example label (english)", "").strip().strip('"')
+        if not names:
+            failures.append(f"DESIGN.md §1.6: no {kind} states found")
+        lists[kind] = names
+    for kind, expected in (("session", SESSION_STATES), ("step", STEP_STATES)):
+        if set(lists[kind]) != set(expected):
+            failures.append(f"check_tokens.py's {kind} states differ from DESIGN.md §1.6")
+    return lists, labels
+
+
+# A small rasterizer for the sprite: <path> (M L H V A C Z, absolute and
+# relative, arcs without rotation) and <circle>, filled (even-odd) or stroked
+# (round caps and joins: the distance to the outline).
+
+def _arc_points(x1, y1, rx, ry, large, sweep, x2, y2, n=24):
+    """SVG 1.1 appendix F.6.5, for arcs without rotation."""
+    if rx == 0 or ry == 0:
+        return [(x2, y2)]
+    dx, dy = (x1 - x2) / 2, (y1 - y2) / 2
+    scale = dx * dx / (rx * rx) + dy * dy / (ry * ry)
+    if scale > 1:
+        rx, ry = rx * math.sqrt(scale), ry * math.sqrt(scale)
+    num = rx * rx * ry * ry - rx * rx * dy * dy - ry * ry * dx * dx
+    den = rx * rx * dy * dy + ry * ry * dx * dx
+    c = math.sqrt(max(0.0, num / den)) if den else 0.0
+    if large == sweep:
+        c = -c
+    cxp, cyp = c * rx * dy / ry, -c * ry * dx / rx
+    cx, cy = cxp + (x1 + x2) / 2, cyp + (y1 + y2) / 2
+
+    def angle(ux, uy, vx, vy):
+        return math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+    start = angle(1, 0, (dx - cxp) / rx, (dy - cyp) / ry)
+    delta = angle((dx - cxp) / rx, (dy - cyp) / ry, (-dx - cxp) / rx, (-dy - cyp) / ry)
+    if not sweep and delta > 0:
+        delta -= 2 * math.pi
+    elif sweep and delta < 0:
+        delta += 2 * math.pi
+    return [(cx + rx * math.cos(start + delta * k / n), cy + ry * math.sin(start + delta * k / n))
+            for k in range(1, n + 1)]
+
+
+def parse_svg_path(d):
+    """Subpaths of a path's d attribute, as ([(x, y), ...], closed)."""
+    toks = SVG_NUMBER.findall(d)
+    subpaths, current = [], []
+    x = y = sx = sy = 0.0
+    i, cmd = 0, None
+
+    def num():
+        nonlocal i
+        value = float(toks[i])
+        i += 1
+        return value
+    while i < len(toks):
+        if toks[i].isalpha():
+            cmd = toks[i]
+            i += 1
+        if cmd is None:
+            raise ValueError("path data does not start with a command")
+        rel, op = cmd.islower(), cmd.upper()
+        if op == "M":
+            if current:
+                subpaths.append((current, False))
+            nx, ny = num(), num()
+            x, y = (nx + x, ny + y) if rel else (nx, ny)
+            sx, sy, current = x, y, [(x, y)]
+            cmd = "l" if rel else "L"
+        elif op == "L":
+            nx, ny = num(), num()
+            x, y = (nx + x, ny + y) if rel else (nx, ny)
+            current.append((x, y))
+        elif op == "H":
+            nx = num()
+            x = nx + x if rel else nx
+            current.append((x, y))
+        elif op == "V":
+            ny = num()
+            y = ny + y if rel else ny
+            current.append((x, y))
+        elif op == "A":
+            rx, ry, rotation, large, sweep, nx, ny = (num() for _ in range(7))
+            if rel:
+                nx, ny = nx + x, ny + y
+            if rotation:
+                raise ValueError("rotated arcs are not supported")
+            current.extend(_arc_points(x, y, rx, ry, int(large), int(sweep), nx, ny))
+            x, y = nx, ny
+        elif op == "C":
+            x1, y1, x2, y2, nx, ny = (num() for _ in range(6))
+            if rel:
+                x1, y1, x2, y2, nx, ny = x1 + x, y1 + y, x2 + x, y2 + y, nx + x, ny + y
+            for k in range(1, 17):
+                t = k / 16
+                m = 1 - t
+                current.append((m ** 3 * x + 3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3 * nx,
+                                m ** 3 * y + 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3 * ny))
+            x, y = nx, ny
+        elif op == "Z":
+            subpaths.append((current, True))
+            current, x, y, cmd = [], sx, sy, None
+        else:
+            raise ValueError(f"unsupported path command {cmd}")
+    if current:
+        subpaths.append((current, False))
+    return subpaths
+
+
+def _segment_distance2(px, py, a, b):
+    (ax, ay), (bx, by) = a, b
+    vx, vy = bx - ax, by - ay
+    length2 = vx * vx + vy * vy
+    t = 0 if length2 == 0 else max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / length2))
+    qx, qy = ax + t * vx - px, ay + t * vy - py
+    return qx * qx + qy * qy
+
+
+def _inside_evenodd(px, py, subpaths):
+    inside = False
+    for pts, _ in subpaths:
+        for k in range(len(pts)):
+            (x1, y1), (x2, y2) = pts[k], pts[(k + 1) % len(pts)]
+            if (y1 > py) != (y2 > py) and px < (x2 - x1) * (py - y1) / (y2 - y1) + x1:
+                inside = not inside
+    return inside
+
+
+def symbol_shapes(symbol):
+    shapes = []
+    for el in symbol:
+        tag = el.tag.replace(SVG_NS, "")
+        filled = el.get("fill", "currentColor") != "none"
+        stroked = el.get("stroke", "none") != "none"
+        width = float(el.get("stroke-width", "1"))
+        if tag == "circle":
+            geometry = tuple(float(el.get(a, "0")) for a in ("cx", "cy", "r"))
+        elif tag == "path":
+            geometry = parse_svg_path(el.get("d", ""))
+        else:
+            continue
+        shapes.append((tag, geometry, filled, stroked, width))
+    return shapes
+
+
+def _covers(shapes, px, py):
+    for tag, geometry, filled, stroked, width in shapes:
+        if tag == "circle":
+            cx, cy, r = geometry
+            d = math.hypot(px - cx, py - cy)
+            if (filled and d <= r) or (stroked and abs(d - r) <= width / 2):
+                return True
+        else:
+            if filled and _inside_evenodd(px, py, geometry):
+                return True
+            if stroked:
+                for pts, closed in geometry:
+                    segments = list(zip(pts, pts[1:])) + ([(pts[-1], pts[0])] if closed else [])
+                    if any(_segment_distance2(px, py, a, b) <= (width / 2) ** 2 for a, b in segments):
+                        return True
+    return False
+
+
+def coverage(shapes, pixels=16, samples_per_unit=4):
+    """Ink per pixel (0 to 1) of a 16-unit symbol drawn `pixels` wide."""
+    unit = 16 / pixels
+    ss = max(1, round(samples_per_unit * unit))
+    out = []
+    for j in range(pixels):
+        for i in range(pixels):
+            hits = sum(_covers(shapes, (i + (si + 0.5) / ss) * unit, (j + (sj + 0.5) / ss) * unit)
+                       for sj in range(ss) for si in range(ss))
+            out.append(hits / (ss * ss))
+    return out
+
+
+def ink_difference(a, b):
+    """Share of the combined ink that differs between two coverages."""
+    union = sum(max(x, y) for x, y in zip(a, b))
+    return sum(abs(x - y) for x, y in zip(a, b)) / union if union else 0.0
+
+
+def raster_self_test():
+    problems = []
+    cases = [
+        ("filled square", '<path d="M2 2H14V14H2Z" fill="currentColor"/>', 144.0),
+        ("filled circle", '<circle cx="8" cy="8" r="7" fill="currentColor"/>', math.pi * 49),
+        ("stroked line with round caps", '<path d="M4 8H12" fill="none" stroke="currentColor" '
+         'stroke-width="1.5"/>', 8 * 1.5 + math.pi * 0.75 ** 2),
+        ("even-odd hole", '<path d="M2 2H14V14H2ZM5 5H11V11H5Z" fill="currentColor" '
+         'fill-rule="evenodd"/>', 144.0 - 36.0),
+        ("arc ring", '<path d="M8 1A7 7 0 1 0 8 15A7 7 0 1 0 8 1ZM8 4.5A3.5 3.5 0 1 0 8 11.5'
+         'A3.5 3.5 0 1 0 8 4.5Z" fill="currentColor" fill-rule="evenodd"/>', math.pi * (49 - 12.25)),
+    ]
+    for name, body, area in cases:
+        symbol = ET.fromstring(f'<symbol xmlns="http://www.w3.org/2000/svg">{body}</symbol>')
+        got = sum(coverage(symbol_shapes(symbol)))
+        if abs(got - area) > 0.03 * area:
+            problems.append(f"rasterizer: {name} covers {got:.1f} units², expected {area:.1f}")
+    return problems
+
+
+def sprite_symbols(s4, failures):
+    m = re.search(r"<!-- icon-sprite -->\n```html\n(.*?)\n```", s4, re.S)
+    if not m:
+        failures.append("DESIGN.md §4.0.2: no icon sprite block")
+        return {}, (0, 0)
+    try:
+        root = ET.fromstring(m.group(1))
+    except ET.ParseError as e:
+        failures.append(f"DESIGN.md §4.0.2: the icon sprite is not valid XML: {e}")
+        return {}, m.span()
+    symbols = {}
+    for child in root:
+        sid = child.get("id", "")
+        if child.tag != SVG_NS + "symbol" or not re.fullmatch(r"(?:icon|marker)-[a-z0-9-]+", sid):
+            failures.append(f"icon sprite: {child.tag} {sid!r} is not an icon-* or marker-* symbol")
+            continue
+        if sid in symbols:
+            failures.append(f"icon sprite: {sid} is defined twice")
+        symbols[sid] = child
+    return symbols, m.span()
+
+
+def check_sprite(symbols, failures):
+    for sid, symbol in symbols.items():
+        if symbol.get("viewBox") != "0 0 16 16":
+            failures.append(f"{sid}: viewBox must be 0 0 16 16")
+        for el in symbol:
+            tag = el.tag.replace(SVG_NS, "")
+            if tag not in ("path", "circle"):
+                failures.append(f"{sid}: <{tag}> is not allowed; use <path> or <circle>")
+                continue
+            if "transform" in el.attrib:
+                failures.append(f"{sid}: transforms are not allowed")
+            fill, stroke = el.get("fill"), el.get("stroke", "none")
+            if fill not in ("currentColor", "none"):
+                failures.append(f"{sid}: fill must be set to currentColor or none, not {fill!r}")
+            if stroke not in ("currentColor", "none"):
+                failures.append(f"{sid}: stroke must be currentColor or none, not {stroke!r}")
+            if el.get("fill-rule", "evenodd") != "evenodd":
+                failures.append(f"{sid}: fill-rule must be evenodd")
+            if stroke == "currentColor":
+                if sid.startswith("marker-"):
+                    failures.append(f"{sid}: chart markers are filled shapes only")
+                if el.get("stroke-width") != "1.5":
+                    failures.append(f"{sid}: stroke-width must be 1.5")
+                if tag == "path" and (el.get("stroke-linecap") != "round"
+                                      or el.get("stroke-linejoin") != "round"):
+                    failures.append(f"{sid}: stroked paths need round caps and joins")
+            if tag == "path" and fill == "currentColor":
+                try:
+                    if len(parse_svg_path(el.get("d", ""))) > 1 and el.get("fill-rule") != "evenodd":
+                        failures.append(f"{sid}: a filled path with several subpaths needs fill-rule=\"evenodd\"")
+                except (ValueError, IndexError) as e:
+                    failures.append(f"{sid}: path data: {e}")
+        try:
+            ink = coverage(symbol_shapes(symbol))
+        except (ValueError, IndexError) as e:
+            failures.append(f"{sid}: cannot rasterize: {e}")
+            continue
+        outside = sum(ink[j * 16 + i] for j in range(16) for i in range(16) if i in (0, 15) or j in (0, 15))
+        if outside > 0:
+            failures.append(f"{sid}: draws in the outer unit (live area is 1 to 15)")
+        if sum(ink) == 0:
+            failures.append(f"{sid}: draws nothing")
+
+
+def closest_pair(names, symbols, pixels, failures, what):
+    ink = {}
+    for n in names:
+        try:
+            ink[n] = coverage(symbol_shapes(symbols[n]), pixels)
+        except (ValueError, IndexError):
+            pass
+    best = (1.0, "", "")
+    for a, b in itertools.combinations(sorted(ink), 2):
+        d = ink_difference(ink[a], ink[b])
+        if d < ICON_DIFF_MIN:
+            failures.append(f"{what} {a} and {b} differ in only {d:.1%} of their ink (need {ICON_DIFF_MIN:.0%})")
+        best = min(best, (d, a, b))
+    return best
+
+
+def pixels_of(name, themed, failures):
+    value = resolve(name, themed["light"], failures) or ""
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)(px|rem)", value)
+    if not m:
+        failures.append(f"{name} must be in px or rem to rasterize at it")
+        return 16
+    return round(float(m.group(1)) * (16 if m.group(2) == "rem" else 1))
+
+
+def check_status_table(s4, lists, labels, symbols, themed, failures):
+    status = between(s4, "\n#### 4.0.1 ", "\n#### 4.0.2 ")
+    seen = {"session": [], "step": []}
+    icons = set()
+    found_status = found_interaction = False
+    for header, rows in markdown_tables(status):
+        if header[:4] == ["state", "list", "icon", "label"]:
+            found_status = True
+            for row in rows:
+                name, kind = unquote(row["state"]), row["list"].strip()
+                icon, token = unquote(row["icon"]), unquote(row.get("color token", ""))
+                if kind in seen:
+                    seen[kind].append(name)
+                    expected = f"--color-{kind}-{name}"
+                elif kind == "notice":
+                    expected = f"--color-notice-{name}-fg"
+                else:
+                    failures.append(f"§4.0.1: {name} has list {kind!r}; use session, step or notice")
+                    continue
+                if token != expected:
+                    failures.append(f"§4.0.1: {name} ({kind}) uses {token}, expected {expected}")
+                if icon not in symbols:
+                    failures.append(f"§4.0.1: {name} ({kind}) uses {icon}, which is not in the sprite")
+                icons.add(icon)
+                for theme in THEMES:
+                    m = re.fullmatch(r"var\(--color-tone-([a-z]+)-fg\)", themed[theme].get(token, "").strip())
+                    if not m or m.group(1) != row.get("tone", "").strip():
+                        failures.append(f"§4.0.1: {name} ({kind}) says tone {row.get('tone')!r}, "
+                                        f"but {token} is {themed[theme].get(token)!r} in {theme}")
+                if kind == "session" and labels.get(name) and row["label"].strip() != labels[name]:
+                    failures.append(f"§4.0.1: the label of {name} differs from §1.6.1 ({labels[name]!r})")
+        elif header[:2] == ["state", "treatment"]:
+            found_interaction = True
+            names = [unquote(r["state"]) for r in rows]
+            if sorted(names) != sorted(lists["interaction"]):
+                failures.append("§4.0.1: the interaction table does not match §1.6.3 exactly")
+    if not found_status:
+        failures.append("§4.0.1: no status indicator table")
+    if not found_interaction:
+        failures.append("§4.0.1: no interaction state table")
+    for kind in seen:
+        counts = Counter(seen[kind])
+        for name in lists[kind]:
+            if counts[name] != 1:
+                failures.append(f"§4.0.1: {kind} state {name} appears {counts[name]} times (need exactly 1)")
+        for name in sorted(set(counts) - set(lists[kind])):
+            failures.append(f"§4.0.1: {name} is not a {kind} state in §1.6")
+    return icons
+
+
+def check_entries(s4, lists, failures):
+    """§4.1 to §4.10: the template parts in order, and the States tables."""
+    parts = re.split(r"^### 4\.(\d+) .*$", s4, flags=re.M)
+    entries = {int(parts[k]): parts[k + 1] for k in range(1, len(parts) - 1, 2)}
+    lifecycle = {n for kind in ("session", "step", "interaction") for n in lists[kind]}
+    owner, state_count = {}, 0
+    label_re = re.compile(r"^\*\*(" + "|".join(re.escape(p) for p in TEMPLATE_PARTS) + r")\.\*\*", re.M)
+    for number in range(1, 11):
+        text = entries.get(number)
+        if text is None:
+            failures.append(f"§4.{number} is missing")
+            continue
+        found = label_re.findall(text)
+        if found != list(TEMPLATE_PARTS):
+            failures.append(f"§4.{number}: template parts are {found}, expected {list(TEMPLATE_PARTS)} in that order")
+        if "```text" not in between(text, "**Anatomy.**", "**Tokens.**"):
+            failures.append(f"§4.{number}: the anatomy has no text diagram")
+        tables = [rows for header, rows in markdown_tables(between(text, "**States.**", "**Behavior.**"))
+                  if header[:2] == ["state", "kind"]]
+        if not tables:
+            failures.append(f"§4.{number}: no States table with State and Kind columns")
+            continue
+        here = set()
+        for row in tables[0]:
+            names, kind = code_spans(row["state"]), row["kind"].strip()
+            if not names:
+                failures.append(f"§4.{number}: a States row names no state")
+            if kind not in STATE_KINDS:
+                failures.append(f"§4.{number}: kind {kind!r} is not one of {', '.join(STATE_KINDS)}")
+                continue
+            if not row.get("visual", "").strip() or not row.get("text", "").strip():
+                failures.append(f"§4.{number}: {', '.join(names)} needs a visual and a text (— when there is none)")
+            for name in names:
+                state_count += 1
+                if name in here:
+                    failures.append(f"§4.{number}: {name} is listed twice")
+                here.add(name)
+                if kind != "component":
+                    if name not in lists[kind]:
+                        failures.append(f"§4.{number}: {name} is not a {kind} state in §1.6")
+                elif name in lifecycle:
+                    failures.append(f"§4.{number}: component state {name} collides with a §1.6 state")
+                elif owner.setdefault(name, number) != number:
+                    failures.append(f"§4.{number}: component state {name} is already declared in §4.{owner[name]}")
+    return state_count, len(owner)
+
+
+def check_rules(doc, failures):
+    line = next((l for l in doc.splitlines() if "Prefixes:" in l), "")
+    prefixes = set(re.findall(r"`([A-Z]+)`", line.split("Prefixes:", 1)[-1]))
+    if not prefixes:
+        failures.append("DESIGN.md §0.1: no Prefixes line")
+    lines = doc.splitlines()
+    seen = set()
+    for i, text in enumerate(lines):
+        m = RULE_HEADING.match(text)
+        if not m:
+            continue
+        rule = m.group(1)
+        prefix = "U" if re.fullmatch(r"U\d+", rule) else rule.split("-")[0]
+        if prefix not in prefixes:
+            failures.append(f"{rule}: prefix {prefix} is not listed in §0.1")
+        if rule in seen:
+            failures.append(f"{rule} is used twice")
+        seen.add(rule)
+        block = []
+        for nxt in lines[i + 1:]:
+            if RULE_HEADING.match(nxt) or nxt.startswith(("#", "---", "<!--")):
+                break
+            block.append(nxt)
+        good = [l for l in block if l.startswith("- **Good:**")]
+        bad = [l for l in block if l.startswith("- **Bad:**")]
+        if not good:
+            failures.append(f"{rule} has no Good example")
+        if not bad:
+            failures.append(f"{rule} has no Bad example")
+        elif not all("*Why:*" in l for l in bad):
+            failures.append(f"{rule}: a Bad example has no *Why:*")
+    return len(seen)
+
+
+def check_raw_values(s4, sprite_span, themed, failures):
+    breakpoints = {norm(v) for k, v in themed["light"].items() if k.startswith("--breakpoint-")}
+    text = s4[:sprite_span[0]] + s4[sprite_span[1]:]
+    for line in text.splitlines():
+        if "**Bad:**" in line:
+            continue
+        for hit in RAW_HEX.findall(line) + RAW_FUNCTION.findall(line):
+            failures.append(f"§4 has a raw color {hit!r}: use a token")
+        for m in RAW_LENGTH.finditer(line):
+            value = m.group(0)
+            in_media = re.search(r"@media \([a-z-]+: " + re.escape(value) + r"\)", line)
+            if not (in_media and norm(value) in breakpoints):
+                failures.append(f"§4 has a raw value {value!r}: use a token")
+
+
+def check_icon_mentions(s4, sprite_span, symbols, failures):
+    text = s4[:sprite_span[0]] + s4[sprite_span[1]:]
+    for line in text.splitlines():
+        if "**Bad:**" in line:
+            continue
+        for name in ICON_REFERENCE.findall(line):
+            if name not in symbols:
+                failures.append(f"§4 names {name}, which is not in the icon sprite")
+
+
+def check_layout(themed, failures):
+    def size(name, unit):
+        value = resolve(name, themed["light"], failures) or ""
+        m = re.fullmatch(r"(\d+(?:\.\d+)?)" + unit, value)
+        if not m:
+            failures.append(f"{name} must be in {unit}")
+            return 0.0
+        return float(m.group(1))
+    # Media query em and rem both start from the browser's default font size.
+    two = size("--breakpoint-two-column", "em")
+    three = size("--breakpoint-three-column", "em")
+    side, steps = size("--size-region-side", "rem"), size("--size-region-steps", "rem")
+    detail = size("--size-region-detail-min", "rem")
+    if not two < three:
+        failures.append("--breakpoint-two-column must be smaller than --breakpoint-three-column")
+    if three - side - steps < detail:
+        failures.append(f"at --breakpoint-three-column, step detail gets {three - side - steps}rem, "
+                        f"less than --size-region-detail-min")
+    if two - side < detail:
+        failures.append(f"at --breakpoint-two-column, step detail gets {two - side}rem, "
+                        f"less than --size-region-detail-min")
+
+
+def check_components(doc, themed, failures):
+    """Everything §4 states that a script can check. Returns the icons table and counts."""
+    s4 = between(doc, "\n## 4. ", "\n## 5. ")
+    if not s4:
+        failures.append("DESIGN.md has no section 4")
+        return "", {}
+    lists, labels = state_lists(doc, failures)
+    symbols, span = sprite_symbols(s4, failures)
+    check_sprite(symbols, failures)
+    status_icons = check_status_table(s4, lists, labels, symbols, themed, failures)
+    states, component_states = check_entries(s4, lists, failures)
+    rules = check_rules(doc, failures)
+    check_raw_values(s4, span, themed, failures)
+    check_icon_mentions(s4, span, symbols, failures)
+    check_layout(themed, failures)
+
+    rows = ["| Set | Symbols | Drawn at | Smallest ink difference | Between | Required | Result |",
+            "|---|---|---|---|---|---|---|"]
+    markers = sorted(n for n in symbols if n.startswith("marker-"))
+    for label, names, size_token in (("Status icons", sorted(status_icons & symbols.keys()), "--size-icon"),
+                                     ("Chart markers", markers, "--size-chart-marker")):
+        px = pixels_of(size_token, themed, failures)
+        d, a, b = closest_pair(names, symbols, px, failures, label.lower()[:-1])
+        result = "pass" if d >= ICON_DIFF_MIN else "fail"
+        shown = math.floor(d * 1000) / 10
+        rows.append(f"| {label} | {len(names)} | `{size_token}` ({px} px) | {shown:.1f}% | "
+                    f"`{a}`, `{b}` | ≥ {ICON_DIFF_MIN:.0%} | {result} |")
+    tokens_named = set(re.findall(TOKEN_REFERENCE, s4))
+    counts = {"components": 10, "states": states, "component states": component_states,
+              "rules": rules, "symbols": len(symbols), "tokens named in §4": len(tokens_named)}
+    return "\n".join(rows), counts
+
+
 def generated_block(key, body):
     return f"<!-- generated:{key} -->\n{body}\n<!-- /generated:{key} -->"
 
 
 def main(argv):
     write = "--write" in argv[1:]
-    problems = self_test()
+    problems = self_test() + raster_self_test()
     if problems:
         print("Self-test failed; results would not be trustworthy:")
         for p in problems:
@@ -602,6 +1184,8 @@ def main(argv):
         "color-vision": check_color_vision(themed, failures)[0],
         "scales": check_scales(themed, failures),
     }
+    icons_table, counts = check_components(doc, themed, failures)
+    tables["icons"] = icons_table
 
     for key, body in tables.items():
         block = generated_block(key, body)
@@ -619,6 +1203,7 @@ def main(argv):
         print("Wrote the generated tables into DESIGN.md.")
 
     print(f"Tokens checked: {len(doc_tokens)}. Contrast pairs: {len(required_pairs())} per theme.")
+    print("Section 4: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + ".")
     for theme in THEMES:
         r, pair = lowest[theme]
         print(f"Lowest required contrast, {theme}: {r:.2f}:1 ({pair})")

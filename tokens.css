@@ -174,6 +174,37 @@
   --size-target-min: 24px;
   --size-measure-prose: 72ch;
 
+  /* 3.5 Layout and component sizes */
+  --size-app-bar: 3rem;
+  --size-region-side: 20rem;
+  --size-region-steps: 17.5rem;
+  --size-region-outline: 15rem;
+  --size-region-detail-min: 40rem;
+  --size-report-body: 60rem;
+  --size-dialog: 32rem;
+  --size-toast: 22.5rem;
+  --size-tooltip: 20rem;
+  --size-table-column-max: 20rem;
+  --size-progress: 0.25rem;
+  --size-chart-plot: 18rem;
+  --size-chart-line: 2px;
+  --size-chart-marker: 8px;
+  --size-chart-gap: 2px;
+
+  /* 3.5 Breakpoints: media queries repeat these values (CSS cannot read them there) */
+  --breakpoint-two-column: 64em;
+  --breakpoint-three-column: 80em;
+
+  /* 3.2.6 Data: line dashes, one per series */
+  --dash-series-1: none;
+  --dash-series-2: 8px 4px;
+  --dash-series-3: 2px 4px;
+  --dash-series-4: 8px 4px 2px 4px;
+  --dash-series-5: 16px 4px;
+  --dash-series-6: 4px 4px;
+  --dash-series-7: 16px 4px 2px 4px 2px 4px;
+  --dash-series-other: 1px 6px;
+
   /* 3.6 Radius and borders */
   --radius-inline: 4px;
   --radius-control: 6px;
@@ -209,6 +240,11 @@
   --motion-duration-character-blend: 400ms;
   --motion-duration-character-idle: 6000ms;
   --motion-character-fps-max: 30;
+
+  /* 3.9 Timing: not motion, so reduced motion leaves these alone */
+  --time-tooltip-delay: 500ms;
+  --time-toast: 6000ms;
+  --time-confirmation: 2000ms;
 }
 
 /* Dark theme, from the OS preference. Keep identical to the block below. */
