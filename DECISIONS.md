@@ -22,7 +22,7 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 | D-012 | 2026-12-16 | One state vocabulary, defined before tokens and components | Accepted |
 | D-013 | 2026-12-16 | Five principles | Accepted |
 | D-014 | 2026-12-16 | 3D and motion are allowed, within limits | Accepted |
-| D-015 | 2026-12-16 | Viewport and report assumptions (A1, A2) | Assumption |
+| D-015 | 2026-12-16 | Viewport and report assumptions (A1, A2) | Superseded: A2 confirmed by D-039, A1 replaced by D-040 |
 | D-016 | 2026-12-17 | No brand color or logo; the accent is chosen freely (Q1) | Accepted |
 | D-017 | 2026-12-17 | Charts are drawn in the browser from data; D-004 stands (Q4) | Accepted |
 | D-018 | 2026-12-17 | The product UI is English only; data can be in any script (Q6) | Accepted |
@@ -42,6 +42,22 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 | D-032 | 2026-12-17 | Motion | Accepted |
 | D-033 | 2026-12-17 | Limits for the 3D agent character | Accepted |
 | D-034 | 2026-12-17 | `scripts/check_tokens.py` checks and generates the token tables | Accepted |
+| D-035 | 2026-12-17 | Three attempts per step: the original and up to two fixes (Q2) | Accepted |
+| D-036 | 2026-12-17 | The run starts when the plan appears; no approval step (Q3) | Accepted |
+| D-037 | 2026-12-17 | File limits: 100 MB, 1,000,000 rows, 500 columns, 20 sheets (Q5) | Accepted |
+| D-038 | 2026-12-17 | The report is one self-contained HTML file; PDF comes from printing (Q7) | Accepted |
+| D-039 | 2026-12-17 | The exported report works from 360 CSS px; A2 confirmed (Q10) | Accepted |
+| D-040 | 2026-12-17 | Workspace layout and breakpoints; replaces assumption A1 | Accepted |
+| D-041 | 2026-12-17 | S1 gets an agent status region | Accepted |
+| D-042 | 2026-12-17 | Status indicator and icon set | Accepted |
+| D-043 | 2026-12-17 | Elapsed-time counters slow to whole minutes while motion is paused | Accepted |
+| D-044 | 2026-12-17 | Chart marks: minimum sizes and a second cue for every series | Accepted |
+| D-045 | 2026-12-17 | New tokens for components, and three new token categories | Accepted |
+| D-046 | 2026-12-17 | Notifications: one persistent kind, toasts only for confirmations | Accepted |
+| D-047 | 2026-12-17 | During a run: questions queue, the step list follows the run, edits stop only what they change | Accepted |
+| D-048 | 2026-12-17 | What the 3D character asset must provide | Accepted |
+| D-049 | 2026-12-17 | The check script also checks section 4 | Accepted |
+| D-050 | 2026-12-17 | Selected tabs show the indicator bar next to their panel | Accepted |
 
 ---
 
@@ -152,7 +168,7 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 
 ## D-015 — Viewport and report assumptions (A1, A2)
 
-- **Date:** 2026-12-16 · **Stage:** 1 · **Status:** Assumption
+- **Date:** 2026-12-16 · **Stage:** 1 · **Status:** Superseded: A2 confirmed by D-039; A1 replaced by D-040.
 - **Decision:**
   - **A1:** The workspace is designed for 1280–1920 CSS px wide, becomes one column below 1024 CSS px, and still works at 320 CSS px, where tables, code and charts may scroll in two directions.
   - **A2:** The exported report is readable from 360 CSS px wide and in grayscale print.
@@ -431,3 +447,179 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
   - A Node.js script. Not chosen: it needs an install (D-005).
   - Checking only, with hand-written tables. Not chosen: the tables would drift.
   - A JSON source file. Not chosen; see D-004 and D-017.
+
+## D-035 — Three attempts per step: the original and up to two fixes (Q2)
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q2
+- **Decision:** A step gets at most three attempts: the original and up to two automatic fixes. While fixing, the label reads "attempt 2 of 3" or "attempt 3 of 3". After the third failed attempt, the step moves to `error`. When the user presses "Retry" on a step in `error`, the count starts again: up to three more attempts.
+- **Reason:** The product owner's answer to Q2.
+
+## D-036 — The run starts when the plan appears; no approval step (Q3)
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q3
+- **Decision:** The run starts as soon as the plan is shown. There is no approval step. The user can stop the run or edit any step at any time (F3). D-047 says what an edit during a run does.
+- **Reason:** The product owner's answer to Q3.
+
+## D-037 — File limits: 100 MB, 1,000,000 rows, 500 columns, 20 sheets (Q5)
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q5
+- **Decision:** A file can be up to 100 MB, with up to 1,000,000 rows, 500 columns and 20 sheets. Over a limit, the upload fails with a message that names the limit and the file's value (UPLOAD-01). Two readings of the answer, chosen here:
+  - **MB is 1,000,000 bytes**, matching K, M and B in D-019. The message shows sizes with one decimal: "This file is 142.3 MB. The limit is 100 MB."
+  - **Size and sheet count apply to the file; rows and columns apply to each sheet.** A CSV file counts as one sheet. The size is checked before reading starts; sheets, rows and columns are checked while reading, and reading stops at the first limit exceeded (UPLOAD-02).
+- **Reason:** The product owner's answer to Q5. Checking the size first means a file that is too large fails at once instead of after a long upload.
+- **Alternatives considered:** MiB (1,048,576 bytes). Not chosen: the rest of the UI uses powers of ten, and a file of "100 MB" in the operating system's decimal units should pass.
+
+## D-038 — The report is one self-contained HTML file; PDF comes from printing (Q7)
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q7
+- **Decision:** The report is exported as one HTML file that needs nothing else: no external files, fonts or scripts. There is no separate PDF export; the dialog tells users to print the report from the browser to get a PDF. Choices made here:
+  - The file embeds all of `tokens.css`, so it follows the reader's light or dark preference like the app. Charts are inline SVG whose colors and sizes are `var()` references to the tokens, so they change with the theme without a script.
+  - Each chart has its data table in a `<details>` element below it, which works without a script.
+  - The print stylesheet forces the light theme, prints marker shapes and dash patterns, which are always on (CHART-01), keeps figures and table rows from splitting across pages, and repeats table headers on every page.
+  - Charts keep the width they were drawn at. On a narrower screen they scroll sideways inside their figure, with title, summary and data outside the scroll, so chart text never shrinks below the caption size. WCAG 1.4.10 allows two-dimensional scrolling for charts and data tables.
+- **Reason:** The product owner's answer to Q7. Without a script, the file is safer to open from an email and keeps working in years to come.
+- **Alternatives considered:** Charts as raster images in the file. Not chosen: they do not follow the theme, cannot be read by screen readers, and blur when printed.
+
+## D-039 — The exported report works from 360 CSS px; A2 confirmed (Q10)
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q10 · Confirms assumption A2 of D-015
+- **Decision:** The exported report must be readable from 360 CSS px wide and in grayscale print (EXPORT-04).
+- **Reason:** The product owner's answer to Q10: people read the report on phones.
+
+## D-040 — Workspace layout and breakpoints; replaces assumption A1
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Replaces assumption A1 of D-015
+- **Decision:** DESIGN.md §4.0.3.
+  - Two breakpoints, in `em`: `--breakpoint-two-column` (64em) and `--breakpoint-three-column` (80em). At the default font size these are 1024 and 1280 CSS px, as A1 assumed.
+  - From the three-column breakpoint, S2 has three columns: the left column (agent status and conversation, `--size-region-side`), the step list (`--size-region-steps`) and step detail, which takes the rest.
+  - Between the two breakpoints, the left column holds the plan and the conversation as two tabs.
+  - Below the two-column breakpoint, S2 is one column with three tabs: Conversation, Plan and Step. The character is not shown there.
+  - At 320 CSS px nothing is cut off and the page never scrolls sideways; wide tables, code and charts scroll inside their own containers.
+- **Reason:** A1 was right about the widths but not about the unit. Breakpoints in `em` follow the user's default font size: someone who sets a larger font gets the narrower layout sooner instead of squeezed columns. Step detail keeps at least 40rem (640 px) at both breakpoints, enough for a table of four or five columns.
+- **Alternatives considered:**
+  - Breakpoints in `px`. Not chosen, for the font-size reason above.
+  - A drawer for the conversation between the two breakpoints. Not chosen: a drawer covers step detail (P1, P4).
+  - Keeping the character in one column. Not chosen: it takes height from data on small screens, and it is decorative, so nothing is lost.
+
+## D-041 — S1 gets an agent status region
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Changes DESIGN.md §1.4
+- **Decision:** S1 has an agent status region above the upload area. The character can therefore show `empty`, `reading-file` and `ready`, which only happen on S1.
+- **Reason:** The character lives only in the agent status region (D-020), but three of its eight clips belong to states that happen before S2 exists. Without a region on S1 those clips would never be seen.
+- **Alternatives considered:** No character on S1. Not chosen: the first screen would be the only one without the agent, and three clips would be wasted.
+
+## D-042 — Status indicator and icon set
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted
+- **Decision:** DESIGN.md §4.0.1 and §4.0.2.
+  - Every lifecycle state has one icon, one label, one color token and one accessible name.
+  - Icons are an inline SVG sprite on a 16 × 16 grid, with 1.5-unit strokes. Filled shapes cut out a mark at least 2 units wide.
+  - Outline icons mean "not finished"; filled icons mean "finished" or "needs you".
+  - Three session states share an icon with the step state of the same meaning: `working` uses the running icon, `complete` the done icon, and `stopped` the cancelled icon.
+  - Any two different status icons must differ in at least 15% of their combined ink at 16 px. The check script rasterizes them to verify this.
+- **Reason:** P3 needs states that stay apart without color. The first draft had `ready` (a ring with a dot) and `cancelled` (a ring with a square) only 4.3% apart. They looked alike at 16 px, and `stopped`, which uses the cancelled icon, sits in the same region as `ready`. After `ready` was redrawn as a speech bubble and `info` as a filled disc, the closest pairs are `done` against `info` and `pending` against `stale`, both at 15.6%. These pairs differ in their inner mark (a check against an "i", a clock hand against nothing), which the eye reads at 16 px. The 15% threshold sits between the pair that failed by eye and the pairs that pass. The chart markers (§4.6) are held to the same threshold at their own size, `--size-chart-marker`; the closest, circle against square, differ by 17.9%.
+- **Alternatives considered:**
+  - An icon font or an icon library. Not allowed by D-005, and its shapes could not be checked.
+  - A unique icon for every session state. Not chosen: `working` and `running` mean the same thing to the user, and two icons for one meaning would have to be learned twice.
+
+## D-043 — Elapsed-time counters slow to whole minutes while motion is paused
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted
+- **Decision:** Elapsed-time counters ("Running · 0:12") update once a second. While the user has paused motion with the agent status pause control, they show whole minutes ("Running · 2 min") and update once a minute. Counters are never live regions.
+- **Reason:** A counter that starts by itself and updates for more than 5 s alongside other content is auto-updating information under WCAG 2.2.2, which needs a way to pause, stop or hide it, or to control how often it updates. Freezing the counter would show a wrong time; slowing it stays true and meets the "control the frequency" option.
+- **Alternatives considered:** Freezing the counter with a "paused" mark. Not chosen: "paused" would read as "the run is paused".
+
+## D-044 — Chart marks: minimum sizes and a second cue for every series
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Acts on both stage-2 review notes
+- **Decision:** DESIGN.md §4.6.
+  - **Fixed cues:** every series has a fixed color, marker shape and dash pattern, in the same order as the colors.
+  - **Minimum sizes:** lines are at least `--size-chart-line` (2px) and markers `--size-chart-marker` (8px). Adjacent fills are separated by a `--size-chart-gap` gap.
+  - **A cue besides color for each chart type:** dashes, end markers and direct labels for lines; marker shapes for scatter plots; bar order matching the legend and a marker above each bar for grouped bars; stack order for stacked bars; printed values for heatmaps.
+  - **Where marks sit:** chart marks appear only on `--color-surface-base`. Series swatches also appear in tooltips on `--color-surface-raised`; the check script now covers that pair. In the dark theme, "Other" is lowest at 3.15:1.
+  - **Chart types:** only bar, grouped bar (up to 3 series), stacked bar (up to 5 segments), line, scatter, histogram and heatmap. No pie, donut, 3D or dual-axis charts. Bars are square-ended and start at zero.
+- **Reason:** In the light theme, series 1 (3.11:1) and series 4 (3.13:1) only just pass 3:1 against white, and a thin line or a small marker in a near-threshold color is hard to see and to tell apart. Fixing the second cue per chart type means no chart relies on color alone, also in grayscale print (D-038). Square bar ends keep the value at the exact end of the bar.
+- **Alternatives considered:**
+  - Rounded bar ends. Not chosen: rounding removes the corner pixels at the exact value.
+  - Hatching textures for bars. Not chosen: they add noise, and order plus markers already work in grayscale.
+
+## D-045 — New tokens for components, and three new token categories
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Extends D-022
+- **Decision:** Stage 3 adds 28 tokens, each with a role in DESIGN.md §3 and a value in `tokens.css`:
+  - **Layout sizes:** `--size-app-bar`, `--size-region-side`, `--size-region-steps`, `--size-region-outline`, `--size-region-detail-min`, `--size-report-body`.
+  - **Component sizes:** `--size-dialog`, `--size-toast`, `--size-tooltip`, `--size-table-column-max`, `--size-progress`.
+  - **Chart sizes:** `--size-chart-plot`, `--size-chart-line`, `--size-chart-marker`, `--size-chart-gap`.
+  - **Breakpoints:** `--breakpoint-two-column`, `--breakpoint-three-column`.
+  - **Dash patterns:** `--dash-series-1` to `--dash-series-7`, `--dash-series-other`.
+  - **Times:** `--time-tooltip-delay`, `--time-toast`, `--time-confirmation`.
+
+  None are colors, so no new contrast pairs come from them. Three categories are new: `breakpoint`, `dash` and `time`.
+- **Reason:** Each value is needed by a component and had no token. Breakpoints are tokens even though CSS media queries cannot read custom properties: the value is written once in DESIGN.md, media queries repeat it, and scripts can read it. Times are not motion tokens because reduced motion must not shorten them: a toast that closed at once would be lost.
+- **Alternatives considered:**
+  - Dash patterns as `--size-*` tokens. Not chosen: a dash pattern is a list, not a size.
+  - Times under `--motion-*`. Not chosen, for the reduced-motion reason above.
+
+## D-046 — Notifications: one persistent kind, toasts only for confirmations
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted
+- **Decision:** DESIGN.md §4.9.
+  - **Inline notices** sit in the region they concern.
+  - **The `needs-input` notification** is the only notification that persists until handled.
+  - **Toasts** only confirm user actions, close after `--time-toast` (counted only while not hovered or focused), and never carry information that is not also visible elsewhere.
+  - **The tab title** tells a user who is away about `needs-input` and about a finished run.
+  - **Not in the first version:** browser system notifications and sound.
+- **Reason:** P4 asks that interruptions match importance. A system notification needs a permission prompt, and nothing in the first version decides when to ask for it.
+- **Alternatives considered:** A toast for each finished step. Not chosen: P4.
+
+## D-047 — During a run: questions queue, the step list follows the run, edits stop only what they change
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Follows D-036
+- **Decision:**
+  - A question sent during `planning` or `working` is queued and planned when the run finishes. It is shown as queued, with a way to cancel it (ASK-03).
+  - The step list follows the running step only until the user selects a step themselves. A "Follow the run" button turns following back on (STEP-02).
+  - An edit to a step that has not run yet takes effect when the run reaches it, and nothing else reruns. An edit to a step that has run or is running stops the run, and that step and every later step rerun after the user confirms (F3, STEP-03).
+- **Reason:** With no approval step (D-036), the user works alongside a running agent. Interrupting a run for a new question, or moving the step detail under the user, would break P4. An edit to a step not yet run changes nothing that exists, so it need not stop anything.
+- **Alternatives considered:**
+  - A new question stops the run. Not chosen: it throws away work the user did not ask to stop.
+  - The step list always follows the run. Not chosen: it moves what the user is reading.
+
+## D-048 — What the 3D character asset must provide
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Within D-020 and D-033
+- **Decision:** DESIGN.md §4.10. The data agent project builds the asset to this specification:
+  - **File:** one glTF 2.0 binary file (`.glb`) using no extensions that need a decoder. At most 1 MB, 10,000 triangles, 1 material, one texture of at most 512 × 512 px and 32 joints. Clips are sampled at 30 frames per second.
+  - **Clips:** eight clips named exactly as the session states. Loops are seamless and last at least 6 s; one-shots last at most 1.5 s and end on the state's poster pose.
+  - **Camera:** a camera named `status-camera` frames the character in a square view.
+  - **Poster frames:** for each state, PNG images at 64, 128 and 192 px square with a transparent background.
+- **Reason:** The asset does not exist yet. A named, measurable specification lets another team build it and lets this project check it on delivery. The limits follow from §3.8.1: a 64 px box, a 30 fps cap and one clip per state. glTF binary is the open standard format browsers' WebGL renderers load. Leaving out compression extensions means no decoder has to be shipped, which keeps D-005's no-external-code rule simple.
+- **Alternatives considered:**
+  - A video or animated image per state. Not chosen: eight separate files cannot blend from one state to the next (§3.8.1).
+  - Compressed meshes (Draco) to fit a larger model. Not chosen: a decoder has to be shipped, and a 64 px character does not need the detail.
+
+## D-049 — The check script also checks section 4
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Extends D-034
+- **Decision:** `scripts/check_tokens.py` now also fails when:
+  - **Rules:** a rule lacks a Good or a Bad example or the "Why" of its Bad example, uses a prefix not listed in §0.1, or reuses an ID.
+  - **Component entries:** an entry in §4.1 to §4.10 lacks one of the ten template parts or has them out of order.
+  - **States:** a States table names a session, step or interaction state that is not in §1.6, or a component state that collides with §1.6 or with another component.
+  - **Status indicator:** the table does not cover every session and step state exactly once, names an icon that is not in the sprite, or gives a tone that differs from what the state token resolves to in `tokens.css`.
+  - **Icons:**
+    - an icon breaks the drawing rules (grid, elements, colors, stroke width);
+    - an icon draws outside its live area;
+    - two status icons differ in less than 15% of their ink;
+    - §4 names an icon the sprite lacks.
+  - **Raw values:** §4 contains a raw color, or a length or duration in code that is not a breakpoint value in a media query.
+  - **Layout:** step detail would get less than 40rem at either breakpoint.
+
+  It also adds categorical, "Other" and highlight colors against `--color-surface-raised`, and `--color-accent-fill` against `--color-selection-bg`, to the required contrast pairs.
+- **Reason:** These are the facts §4 states that a script can check. Every one of them would otherwise drift silently when §3 or §4 is edited.
+- **Alternatives considered:** Checking the icons by eye in the stage-4 preview only. Not chosen: the preview shows the icons but cannot measure them, and the `ready`/`cancelled` collision in D-042 shows that the eye misses it at 16 px.
+
+## D-050 — Selected tabs show the indicator bar next to their panel
+
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Clarifies COLOR-07
+- **Decision:** In a horizontal tab list, the selection indicator bar of the selected tab runs along the edge next to the tab panel, not along the tab's leading edge. Everything else in COLOR-07 applies: the selection background and `aria-selected="true"`.
+- **Reason:** COLOR-07 was written for vertical lists such as the step list, where the leading edge is the side. In a horizontal row of tabs, a bar on the leading edge would sit between two tabs and read as a divider; next to the panel, it shows which tab the panel belongs to.
+- **Alternatives considered:** The bar on the leading edge for tabs too. Not chosen, for the divider reason above.
