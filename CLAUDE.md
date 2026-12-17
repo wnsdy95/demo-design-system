@@ -8,13 +8,13 @@ A public demo that shows, stage by stage, how to write a high-quality DESIGN.md 
 
 | File | Contents | Status |
 |---|---|---|
-| `DESIGN.md` | The design system: how to use it, product context, principles, tokens, components. Source of truth. | Stage 1 written |
+| `DESIGN.md` | The design system: how to use it, product context, principles, tokens, components. Source of truth. | Stages 1–2 written (§0–§3) |
 | `DECISIONS.md` | Dated, append-only log of decisions and their reasons. | Ongoing |
 | `CLAUDE.md` | This file: purpose, layout, working rules. | — |
 | `README.md` | Repository title. | — |
-| `tokens.css` | CSS custom properties that mirror DESIGN.md §3. | Stage 2 |
+| `tokens.css` | CSS custom properties that mirror DESIGN.md §3, light, dark and reduced motion. | Stage 2 written |
 | `preview.html` | One page that renders the tokens and components. | Stage 4 |
-| `scripts/` | Checks in Python, standard library only. | When needed |
+| `scripts/check_tokens.py` | Compares `tokens.css` with DESIGN.md §3, computes contrast and color-vision results, and generates the §3 tables. Python standard library only. | Stage 2 written |
 
 ## Stages
 
@@ -26,6 +26,7 @@ After each stage: commit, push, stop and wait for review. Do not start the next 
 - Write files, commit messages and replies in English. A commit message is one line.
 - Record every decision in DECISIONS.md with the date and the reason.
 - DESIGN.md wins. If another file disagrees with it, fix that file, or record a decision and change DESIGN.md first.
+- After changing a token: change DESIGN.md §3 first, then `tokens.css`, then run `python3 -I scripts/check_tokens.py --write` and `python3 -I scripts/check_tokens.py`. Commit only when the second exits 0.
 - Work only inside this folder. Do not read or print other folders, the home folder, global settings or environment variables (no `env`, no `echo $PATH`).
 - Use relative paths in shell commands. Do not use commands that print file owners, such as `ls -l`.
 - Do not install packages. Use only Markdown, JSON, CSS and HTML; scripts use only the Python standard library.

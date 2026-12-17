@@ -1,0 +1,367 @@
+/*
+ * tokens.css: the design tokens of DESIGN.md section 3, as CSS custom properties.
+ *
+ * DESIGN.md is the source of truth (D-006). Change a value there first, then
+ * here, then run:  python3 -I scripts/check_tokens.py
+ *
+ * Themes (DESIGN.md §3.1): light on :root; dark from the OS preference, or
+ * forced with <html data-theme="dark">; <html data-theme="light"> forces light.
+ * The two dark blocks must stay identical.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* 3.2.1 Surfaces */
+  --color-surface-base: #FFFFFF;
+  --color-surface-subtle: #F6F7F9;
+  --color-surface-code: #F3F5F7;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-hover: #EDEFF2;
+  --color-surface-pressed: #E4E7EB;
+  --color-scrim: rgba(17, 20, 24, 0.45);
+
+  /* 3.2.2 Text and icons */
+  --color-text-primary: #1B1F24;
+  --color-text-secondary: #57606A;
+  --color-text-disabled: #9BA2AA;
+  --color-text-on-accent: #FFFFFF;
+
+  /* 3.2.3 Borders */
+  --color-border-subtle: #E2E5E9;
+  --color-border-default: #858D97;
+
+  /* 3.2.4 Interaction */
+  --color-accent-fill: #4A44D4;
+  --color-accent-fill-hover: #3E38BA;
+  --color-accent-fill-pressed: #342FA0;
+  --color-accent-text: #4640CC;
+  --color-selection-bg: #EDEDFC;
+  --color-selection-indicator: #4A44D4;
+  --color-focus-ring: #4A44D4;
+
+  /* 3.2.5 Status: tones (only referenced by the tokens below) */
+  --color-tone-neutral-fg: var(--color-text-secondary);
+  --color-tone-info-fg: #1D5FBF;
+  --color-tone-info-bg: #EAF1FC;
+  --color-tone-success-fg: #1A7034;
+  --color-tone-success-bg: #E8F4EC;
+  --color-tone-fixed-fg: #0D6E6A;
+  --color-tone-warning-fg: #8A5000;
+  --color-tone-warning-bg: #FCF2E0;
+  --color-tone-danger-fg: #B42318;
+  --color-tone-danger-bg: #FCEBEA;
+
+  /* 3.2.5 Status: step states */
+  --color-step-pending: var(--color-tone-neutral-fg);
+  --color-step-running: var(--color-tone-info-fg);
+  --color-step-fixing: var(--color-tone-info-fg);
+  --color-step-done: var(--color-tone-success-fg);
+  --color-step-fixed: var(--color-tone-fixed-fg);
+  --color-step-error: var(--color-tone-danger-fg);
+  --color-step-stale: var(--color-tone-neutral-fg);
+  --color-step-cancelled: var(--color-tone-neutral-fg);
+
+  /* 3.2.5 Status: session states */
+  --color-session-empty: var(--color-tone-neutral-fg);
+  --color-session-reading-file: var(--color-tone-info-fg);
+  --color-session-ready: var(--color-tone-neutral-fg);
+  --color-session-planning: var(--color-tone-info-fg);
+  --color-session-working: var(--color-tone-info-fg);
+  --color-session-needs-input: var(--color-tone-warning-fg);
+  --color-session-complete: var(--color-tone-success-fg);
+  --color-session-stopped: var(--color-tone-neutral-fg);
+
+  /* 3.2.5 Status: notices */
+  --color-notice-info-fg: var(--color-tone-info-fg);
+  --color-notice-info-bg: var(--color-tone-info-bg);
+  --color-notice-success-fg: var(--color-tone-success-fg);
+  --color-notice-success-bg: var(--color-tone-success-bg);
+  --color-notice-warning-fg: var(--color-tone-warning-fg);
+  --color-notice-warning-bg: var(--color-tone-warning-bg);
+  --color-notice-error-fg: var(--color-tone-danger-fg);
+  --color-notice-error-bg: var(--color-tone-danger-bg);
+
+  /* 3.2.6 Data: categorical, other, highlight */
+  --color-data-cat-1: #0095FF;
+  --color-data-cat-2: #7C4308;
+  --color-data-cat-3: #349474;
+  --color-data-cat-4: #C976B0;
+  --color-data-cat-5: #9D902E;
+  --color-data-cat-6: #7B1A9E;
+  --color-data-cat-7: #BF3B48;
+  --color-data-other: #6E707A;
+  --color-data-highlight: #D2410F;
+
+  /* 3.2.6 Data: sequential */
+  --color-data-seq-1: #ECF5FE;
+  --color-data-seq-2: #C7DFFA;
+  --color-data-seq-3: #9CC5F0;
+  --color-data-seq-4: #6FA8E2;
+  --color-data-seq-5: #488DD1;
+  --color-data-seq-6: #196CB3;
+  --color-data-seq-7: #064F89;
+
+  /* 3.2.6 Data: diverging */
+  --color-data-div-1: #17559B;
+  --color-data-div-2: #598EC8;
+  --color-data-div-3: #9EBEE0;
+  --color-data-div-4: #ECEFF1;
+  --color-data-div-5: #DDB18D;
+  --color-data-div-6: #C37944;
+  --color-data-div-7: #8B4113;
+
+  /* 3.2.6 Data: labels inside marks (same in both themes) */
+  --color-data-label-dark: #1B1F24;
+  --color-data-label-light: #FFFFFF;
+
+  /* 3.2.7 Code */
+  --color-code-keyword: #7A3BC4;
+  --color-code-string: #1E6B3A;
+  --color-code-number: #A04500;
+  --color-code-comment: #5F6873;
+  --color-code-function: #0B5C8E;
+  --color-code-builtin: #A3326B;
+  --color-diff-added-bg: #E3F3E8;
+  --color-diff-removed-bg: #FBE7E6;
+  --color-diff-added-fg: #1A7034;
+  --color-diff-removed-fg: #B42318;
+
+  /* 3.3 Typography */
+  --font-family-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-family-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --type-caption-size: 0.75rem;
+  --type-caption-line-height: 1rem;
+  --type-caption-weight: var(--font-weight-regular);
+  --type-body-size: 0.875rem;
+  --type-body-line-height: 1.25rem;
+  --type-body-weight: var(--font-weight-regular);
+  --type-label-size: 0.875rem;
+  --type-label-line-height: 1.25rem;
+  --type-label-weight: var(--font-weight-medium);
+  --type-prose-size: 0.9375rem;
+  --type-prose-line-height: 1.5rem;
+  --type-prose-weight: var(--font-weight-regular);
+  --type-code-size: 0.8125rem;
+  --type-code-line-height: 1.25rem;
+  --type-code-weight: var(--font-weight-regular);
+  --type-section-size: 1rem;
+  --type-section-line-height: 1.5rem;
+  --type-section-weight: var(--font-weight-semibold);
+  --type-heading-size: 1.25rem;
+  --type-heading-line-height: 1.75rem;
+  --type-heading-weight: var(--font-weight-semibold);
+  --type-title-size: 1.5rem;
+  --type-title-line-height: 2rem;
+  --type-title-weight: var(--font-weight-semibold);
+  --type-figure-size: 1.75rem;
+  --type-figure-line-height: 2.25rem;
+  --type-figure-weight: var(--font-weight-semibold);
+
+  /* 3.5 Spacing and sizes */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --size-icon: 1rem;
+  --size-control: 2rem;
+  --size-target-min: 24px;
+  --size-measure-prose: 72ch;
+
+  /* 3.6 Radius and borders */
+  --radius-inline: 4px;
+  --radius-control: 6px;
+  --radius-container: 8px;
+  --radius-round: 9999px;
+  --border-width-default: 1px;
+  --border-width-indicator: 3px;
+  --outline-width-focus: 2px;
+  --outline-offset-focus: 2px;
+
+  /* 3.7 Elevation */
+  --shadow-overlay: 0 4px 12px rgba(17, 20, 24, 0.12), 0 1px 3px rgba(17, 20, 24, 0.08);
+  --shadow-dialog: 0 16px 40px rgba(17, 20, 24, 0.18), 0 2px 6px rgba(17, 20, 24, 0.1);
+  --z-sticky: 10;
+  --z-dialog: 100;
+  --z-overlay: 200;
+  --z-toast: 300;
+
+  /* 3.8 Motion */
+  --motion-duration-feedback: 100ms;
+  --motion-duration-state: 200ms;
+  --motion-duration-expand: 200ms;
+  --motion-duration-enter: 200ms;
+  --motion-duration-exit: 150ms;
+  --motion-duration-progress-loop: 2000ms;
+  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-easing-enter: cubic-bezier(0, 0, 0, 1);
+  --motion-easing-exit: cubic-bezier(0.3, 0, 1, 1);
+  --motion-easing-linear: linear;
+
+  /* 3.8.1 The 3D agent character */
+  --size-character: 64px;
+  --motion-duration-character-blend: 400ms;
+  --motion-duration-character-idle: 6000ms;
+  --motion-character-fps-max: 30;
+}
+
+/* Dark theme, from the OS preference. Keep identical to the block below. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-surface-base: #121519;
+    --color-surface-subtle: #181C21;
+    --color-surface-code: #1C2127;
+    --color-surface-raised: #22272E;
+    --color-surface-hover: #262C34;
+    --color-surface-pressed: #2E353E;
+    --color-scrim: rgba(0, 0, 0, 0.6);
+    --color-text-primary: #E6E9ED;
+    --color-text-secondary: #A3ABB5;
+    --color-text-disabled: #5F6670;
+    --color-text-on-accent: #121519;
+    --color-border-subtle: #2B3038;
+    --color-border-default: #727A85;
+    --color-accent-fill: #8F90FA;
+    --color-accent-fill-hover: #A3A4FF;
+    --color-accent-fill-pressed: #B4B5FF;
+    --color-accent-text: #A7A9FF;
+    --color-selection-bg: #262850;
+    --color-selection-indicator: #8F90FA;
+    --color-focus-ring: #A7A9FF;
+    --color-tone-info-fg: #6EA8FE;
+    --color-tone-info-bg: #14243A;
+    --color-tone-success-fg: #5CC983;
+    --color-tone-success-bg: #132A1D;
+    --color-tone-fixed-fg: #4CC9C0;
+    --color-tone-warning-fg: #E5A84B;
+    --color-tone-warning-bg: #2D2312;
+    --color-tone-danger-fg: #FF8A80;
+    --color-tone-danger-bg: #331A19;
+    --color-data-cat-1: #0B90FF;
+    --color-data-cat-2: #E86500;
+    --color-data-cat-3: #59E6C2;
+    --color-data-cat-4: #CC4DB5;
+    --color-data-cat-5: #E0CC4F;
+    --color-data-cat-6: #D6B6FE;
+    --color-data-cat-7: #FF9295;
+    --color-data-other: #737279;
+    --color-data-highlight: #FF7A45;
+    --color-data-seq-1: #16324D;
+    --color-data-seq-2: #1C4770;
+    --color-data-seq-3: #225F97;
+    --color-data-seq-4: #3076B9;
+    --color-data-seq-5: #579ADC;
+    --color-data-seq-6: #88B9EC;
+    --color-data-seq-7: #BED9F6;
+    --color-data-div-1: #B5D4F8;
+    --color-data-div-2: #6AA2E1;
+    --color-data-div-3: #3F70AD;
+    --color-data-div-4: #3A3D41;
+    --color-data-div-5: #9B5E30;
+    --color-data-div-6: #D58B4B;
+    --color-data-div-7: #F4C89D;
+    --color-code-keyword: #C4A3FF;
+    --color-code-string: #7DD394;
+    --color-code-number: #F0A060;
+    --color-code-comment: #8E99A6;
+    --color-code-function: #6CB6FF;
+    --color-code-builtin: #F28DC0;
+    --color-diff-added-bg: #15291C;
+    --color-diff-removed-bg: #33191A;
+    --color-diff-added-fg: #5CC983;
+    --color-diff-removed-fg: #FF8A80;
+    --shadow-overlay: 0 4px 12px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* Dark theme, forced by <html data-theme="dark">. Keep identical to the block above. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface-base: #121519;
+  --color-surface-subtle: #181C21;
+  --color-surface-code: #1C2127;
+  --color-surface-raised: #22272E;
+  --color-surface-hover: #262C34;
+  --color-surface-pressed: #2E353E;
+  --color-scrim: rgba(0, 0, 0, 0.6);
+  --color-text-primary: #E6E9ED;
+  --color-text-secondary: #A3ABB5;
+  --color-text-disabled: #5F6670;
+  --color-text-on-accent: #121519;
+  --color-border-subtle: #2B3038;
+  --color-border-default: #727A85;
+  --color-accent-fill: #8F90FA;
+  --color-accent-fill-hover: #A3A4FF;
+  --color-accent-fill-pressed: #B4B5FF;
+  --color-accent-text: #A7A9FF;
+  --color-selection-bg: #262850;
+  --color-selection-indicator: #8F90FA;
+  --color-focus-ring: #A7A9FF;
+  --color-tone-info-fg: #6EA8FE;
+  --color-tone-info-bg: #14243A;
+  --color-tone-success-fg: #5CC983;
+  --color-tone-success-bg: #132A1D;
+  --color-tone-fixed-fg: #4CC9C0;
+  --color-tone-warning-fg: #E5A84B;
+  --color-tone-warning-bg: #2D2312;
+  --color-tone-danger-fg: #FF8A80;
+  --color-tone-danger-bg: #331A19;
+  --color-data-cat-1: #0B90FF;
+  --color-data-cat-2: #E86500;
+  --color-data-cat-3: #59E6C2;
+  --color-data-cat-4: #CC4DB5;
+  --color-data-cat-5: #E0CC4F;
+  --color-data-cat-6: #D6B6FE;
+  --color-data-cat-7: #FF9295;
+  --color-data-other: #737279;
+  --color-data-highlight: #FF7A45;
+  --color-data-seq-1: #16324D;
+  --color-data-seq-2: #1C4770;
+  --color-data-seq-3: #225F97;
+  --color-data-seq-4: #3076B9;
+  --color-data-seq-5: #579ADC;
+  --color-data-seq-6: #88B9EC;
+  --color-data-seq-7: #BED9F6;
+  --color-data-div-1: #B5D4F8;
+  --color-data-div-2: #6AA2E1;
+  --color-data-div-3: #3F70AD;
+  --color-data-div-4: #3A3D41;
+  --color-data-div-5: #9B5E30;
+  --color-data-div-6: #D58B4B;
+  --color-data-div-7: #F4C89D;
+  --color-code-keyword: #C4A3FF;
+  --color-code-string: #7DD394;
+  --color-code-number: #F0A060;
+  --color-code-comment: #8E99A6;
+  --color-code-function: #6CB6FF;
+  --color-code-builtin: #F28DC0;
+  --color-diff-added-bg: #15291C;
+  --color-diff-removed-bg: #33191A;
+  --color-diff-added-fg: #5CC983;
+  --color-diff-removed-fg: #FF8A80;
+  --shadow-overlay: 0 4px 12px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Reduced motion (DESIGN.md §3.8, MOTION-03). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-feedback: 0ms;
+    --motion-duration-state: 0ms;
+    --motion-duration-expand: 0ms;
+    --motion-duration-enter: 0ms;
+    --motion-duration-exit: 0ms;
+    --motion-duration-progress-loop: 0ms;
+    --motion-duration-character-blend: 0ms;
+    --motion-duration-character-idle: 0ms;
+    --motion-character-fps-max: 0;
+  }
+}
