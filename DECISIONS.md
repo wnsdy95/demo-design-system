@@ -58,6 +58,19 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 | D-048 | 2026-12-17 | What the 3D character asset must provide | Accepted |
 | D-049 | 2026-12-17 | The check script also checks section 4 | Accepted |
 | D-050 | 2026-12-17 | Selected tabs show the indicator bar next to their panel | Accepted |
+| D-051 | 2026-12-18 | File limits: MB is 1,000,000 bytes; rows and columns per sheet (Q11) | Accepted |
+| D-052 | 2026-12-18 | The exported report follows the reader's theme and prints in grayscale (Q12) | Accepted |
+| D-053 | 2026-12-18 | Retry starts a new count of three attempts (Q13) | Accepted |
+| D-054 | 2026-12-18 | No system notifications or sound in the first version (Q14) | Accepted |
+| D-055 | 2026-12-18 | The project owner approves the character in the data agent project (Q15) | Accepted |
+| D-056 | 2026-12-18 | Component IDs for the preview's data-component attributes | Accepted |
+| D-057 | 2026-12-18 | `icon-info` is a rounded square, so it no longer shares the disc of `icon-done` | Accepted |
+| D-058 | 2026-12-18 | `--dash-series-other` is `2px 8px`; every dash and dot is at least 2px | Accepted |
+| D-059 | 2026-12-18 | Gridlines run across the plot at the value ticks, in either direction | Accepted |
+| D-060 | 2026-12-18 | Focus outlines go inside the element where a clipping box would cut them | Accepted |
+| D-061 | 2026-12-18 | Preview page conventions | Accepted |
+| D-062 | 2026-12-18 | Stacked-bar segment names go beside the last bar, outside the marks | Accepted |
+| D-063 | 2026-12-18 | Preview text samples use accented Latin only; U7 still holds for the product | Accepted |
 
 ---
 
@@ -450,7 +463,7 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 
 ## D-035 — Three attempts per step: the original and up to two fixes (Q2)
 
-- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q2
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q2 · Retry confirmed by D-053
 - **Decision:** A step gets at most three attempts: the original and up to two automatic fixes. While fixing, the label reads "attempt 2 of 3" or "attempt 3 of 3". After the third failed attempt, the step moves to `error`. When the user presses "Retry" on a step in `error`, the count starts again: up to three more attempts.
 - **Reason:** The product owner's answer to Q2.
 
@@ -462,7 +475,7 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 
 ## D-037 — File limits: 100 MB, 1,000,000 rows, 500 columns, 20 sheets (Q5)
 
-- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q5
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q5 · Readings confirmed by D-051
 - **Decision:** A file can be up to 100 MB, with up to 1,000,000 rows, 500 columns and 20 sheets. Over a limit, the upload fails with a message that names the limit and the file's value (UPLOAD-01). Two readings of the answer, chosen here:
   - **MB is 1,000,000 bytes**, matching K, M and B in D-019. The message shows sizes with one decimal: "This file is 142.3 MB. The limit is 100 MB."
   - **Size and sheet count apply to the file; rows and columns apply to each sheet.** A CSV file counts as one sheet. The size is checked before reading starts; sheets, rows and columns are checked while reading, and reading stops at the first limit exceeded (UPLOAD-02).
@@ -471,7 +484,7 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 
 ## D-038 — The report is one self-contained HTML file; PDF comes from printing (Q7)
 
-- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q7
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Answers open question Q7 · Theme confirmed by D-052
 - **Decision:** The report is exported as one HTML file that needs nothing else: no external files, fonts or scripts. There is no separate PDF export; the dialog tells users to print the report from the browser to get a PDF. Choices made here:
   - The file embeds all of `tokens.css`, so it follows the reader's light or dark preference like the app. Charts are inline SVG whose colors and sizes are `var()` references to the tokens, so they change with the theme without a script.
   - Each chart has its data table in a `<details>` element below it, which works without a script.
@@ -562,7 +575,7 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 
 ## D-046 — Notifications: one persistent kind, toasts only for confirmations
 
-- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Confirmed for the first version by D-054
 - **Decision:** DESIGN.md §4.9.
   - **Inline notices** sit in the region they concern.
   - **The `needs-input` notification** is the only notification that persists until handled.
@@ -586,7 +599,7 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 
 ## D-048 — What the 3D character asset must provide
 
-- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Within D-020 and D-033
+- **Date:** 2026-12-17 · **Stage:** 3 · **Status:** Accepted · Within D-020 and D-033 · Approval set by D-055
 - **Decision:** DESIGN.md §4.10. The data agent project builds the asset to this specification:
   - **File:** one glTF 2.0 binary file (`.glb`) using no extensions that need a decoder. At most 1 MB, 10,000 triangles, 1 material, one texture of at most 512 × 512 px and 32 joints. Clips are sampled at 30 frames per second.
   - **Clips:** eight clips named exactly as the session states. Loops are seamless and last at least 6 s; one-shots last at most 1.5 s and end on the state's poster pose.
@@ -623,3 +636,99 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 - **Decision:** In a horizontal tab list, the selection indicator bar of the selected tab runs along the edge next to the tab panel, not along the tab's leading edge. Everything else in COLOR-07 applies: the selection background and `aria-selected="true"`.
 - **Reason:** COLOR-07 was written for vertical lists such as the step list, where the leading edge is the side. In a horizontal row of tabs, a bar on the leading edge would sit between two tabs and read as a divider; next to the panel, it shows which tab the panel belongs to.
 - **Alternatives considered:** The bar on the leading edge for tabs too. Not chosen, for the divider reason above.
+
+## D-051 — File limits: MB is 1,000,000 bytes; rows and columns per sheet (Q11)
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Answers open question Q11 · Confirms D-037
+- **Decision:** Both readings in D-037 are confirmed:
+  - **Size:** "MB" means 1,000,000 bytes. The 100 MB limit applies to the whole file.
+  - **Rows and columns:** the 1,000,000-row and 500-column limits apply to each sheet.
+  - **Sheets:** the 20-sheet limit applies to the file.
+- **Reason:** The product owner's answer to Q11.
+
+## D-052 — The exported report follows the reader's theme and prints in grayscale (Q12)
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Answers open question Q12 · Confirms D-038
+- **Decision:** On screen, the exported report follows the reader's light or dark preference. When printed, it always uses the grayscale print stylesheet of D-038.
+- **Reason:** The product owner's answer to Q12.
+
+## D-053 — Retry starts a new count of three attempts (Q13)
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Answers open question Q13 · Confirms D-035
+- **Decision:** "Retry" on a step in `error` starts a new run of the step with three attempts again: the original and up to two fixes. The label counts again from "attempt 1 of 3".
+- **Reason:** The product owner's answer to Q13.
+
+## D-054 — No system notifications or sound in the first version (Q14)
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Answers open question Q14 for the first version · Confirms D-046
+- **Decision:** The first version has no browser system notifications and no sound. Q14 stays open for a later version.
+- **Reason:** The product owner's answer to Q14.
+
+## D-055 — The project owner approves the character in the data agent project (Q15)
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Answers open question Q15 · Q15 stays open in the data agent project
+- **Decision:** The project owner approves the character's form and art direction in the data agent project. The approval checks the character against DESIGN.md §3.8.1, §4.10 and D-048. This repository records no design for the character; Q15 stays open and points to that project.
+- **Reason:** The product owner's answer to Q15.
+
+## D-056 — Component IDs for the preview's data-component attributes
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted
+- **Decision:** Each component in §4 has an ID in lowercase words joined by hyphens, listed in the §4.0 component table: `status-indicator`, `control`, `file-upload`, `question-input`, `step-list`, `code-cell`, `result-table`, `chart-card`, `fix-display`, `export-dialog`, `notification`, `agent-status`. The preview marks every rendered state with `data-component` set to one of these IDs and `data-state` set to one state name from §1.6 or the component's States table.
+- **Reason:** Stage 5 checks that the preview renders every state that §4 lists. It needs one name per component that the document and the page share. Section numbers would break if sections were renumbered, and rule prefixes such as `FIX` are names for rules, not components.
+- **Alternatives considered:** Using the rule prefixes (`upload`, `ask`, `fix`) as component IDs. Not chosen: `control` and `status-indicator` have no prefix of their own, and prefixes are short for rule IDs, not readable as names.
+
+## D-057 — `icon-info` is a rounded square, so it no longer shares the disc of `icon-done`
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Refines D-042 · From the stage 3 review
+- **Decision:** `icon-info` keeps its letter i but its outer shape is now a filled square with corners of radius 3 units, from 1 to 15 on the grid. The §4.0.2 rule "Distinct in grayscale" adds that icons which often sit side by side differ in outer shape: the notice icons are a disc (`icon-done`), a rounded square (`icon-info`), a triangle (`icon-needs-input`) and an octagon (`icon-error`).
+- **Reason:** The stage 3 review asked to see `icon-done` and `icon-info` side by side at `--size-icon` in grayscale. In the preview both read as the same dark disc; only a 2-unit mark inside told them apart, and you had to look at the mark itself. They were 15.6% apart, just above the 15% floor, and they meet in practice: success and info notices often stack. With the new shape they are 31.8% apart, measured by the check script. The smallest status pair is now `icon-pending` and `icon-stale` at 15.6%: an empty ring against a ring with clock hands. The preview shows that pair, and the next two closest pairs, in grayscale. They read as different at a glance, so they stay.
+- **Alternatives considered:**
+  - Redrawing `icon-done` instead. Not chosen: the disc with a check is the most familiar "done" mark, and `complete` and the success notice share it.
+  - A speech bubble for `icon-info` (38% from the nearest icon). Not chosen: a bubble suggests a message or comment, and `icon-ready` already uses that outline.
+
+## D-058 — `--dash-series-other` is `2px 8px`; every dash and dot is at least 2px
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Changes a value from D-045 · From the stage 3 review
+- **Decision:** `--dash-series-other` changes from `1px 6px` to `2px 8px`: sparse dots that still read as background. §3 adds that every dash and dot is at least 2px long. Every chart sample with an "Other" group draws its dash.
+- **Reason:** The stage 3 review asked to keep the "Other" dash visible in every chart sample, because `--color-data-other` on `--color-surface-raised` (3.15:1) is the lowest dark pair. The preview measured the drawn pixels of the "Other" line. With `1px 6px` at the 2px line width, each dot is 1px long and is spread over two pixels at half strength. Measured in the browser, no drawn pixel reached 3:1: the best was 1.88:1 in dark and 1.98:1 in light, although the color itself is 3.84:1 and 4.92:1 on the base surface. With 2px dots, the dots reach the color's full ratio. The 3:1 rule of §3.2.8 could not be met as written, so the value changed.
+- **Alternatives considered:**
+  - `2px 6px`. Not chosen: it is too close to series 3's `2px 4px`.
+  - Round line caps on a 1px dash. Not chosen: each dot then becomes 3px long with 4px gaps, which looks almost the same as series 3.
+
+## D-059 — Gridlines run across the plot at the value ticks, in either direction
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Changes the §4.6 Tokens table
+- **Decision:** Gridlines are drawn at the value ticks only, across the plot. They are horizontal, or vertical when the value axis is horizontal (horizontal bars). A scatter plot draws them at its vertical axis's ticks.
+- **Reason:** §4.6 said "horizontal only, at the value ticks". The bar variant is horizontal, because the categories are names, so its value ticks run along the horizontal axis. Horizontal gridlines there would sit between the bars and help no reading. The rule could not be met as written for horizontal bars.
+
+## D-060 — Focus outlines go inside the element where a clipping box would cut them
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Changes COLOR-06
+- **Decision:** Where a scroll container, or another box that clips its content, would cut the focus outline off, the element MUST draw it inside its edge, with `outline-offset: calc(-1 * var(--outline-width-focus))`. This applies to rows in a scrolling list (as before), a chart's plot in its scroll container, header sort buttons in a table's scroll container, and a scroll container inside a card that clips. The §4.0.1 interaction table and the §4.6 `focus-visible` row say the same.
+- **Reason:** COLOR-06 allowed an inside outline only for rows in a scrolling list, as a MAY. In the preview, a chart's plot is focusable inside the container that scrolls it sideways (LAYOUT-03). Its outline, 2px outside the plot, was cut off completely, so keyboard focus did not show. Code and table scroll containers sit inside cards that clip to their radius, and had the same problem. "Focus is always visible" could not be met as written.
+- **Alternatives considered:** Padding every scroll container by the outline width plus offset. Not chosen: it moves content inward in every card to serve a state that is rarely on screen, and it does not help elements at the scrolled edge.
+
+## D-061 — Preview page conventions
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Extends D-056
+- **Decision:** `preview.html`, described in DESIGN.md §5:
+  - **Markup:** every sample is a `<figure>` with `data-component` and `data-state`. When a component has variants, `data-variant` names the variant shown, and a variant shown in its plain state has `data-state="default"`. In §4.10 each state figure holds both variants, each block marked with its own `data-variant`.
+  - **Static states:** hover, pressed and focus states are drawn with the classes `is-hover`, `is-pressed` and `is-focus`, which reuse the real state rules. Samples are not live regions, do not move focus and do not trap it. The dialog is drawn in place, not as a modal.
+  - **Live parts:** the theme control, motion samples, tooltips, the toast, copy, disclosures, tabs and chart keyboard and pointer navigation work as §4 describes.
+  - **Theme:** the control sets or removes `data-theme` on `<html>`. The choice is not kept: every load starts at System.
+  - **Values:** token values shown next to names are read from `tokens.css` in the browser, so they follow the active theme. Contrast ratios and color values come from the generated block that `scripts/check_tokens.py --write` fills.
+  - **Size:** samples sit in columns at least `--size-region-side` wide, or `--size-region-detail-min` for components that live in step detail.
+- **Reason:** Stage 5 checks the page against §4 by these attributes, so their meaning has to be fixed now. Drawing interaction states with classes shows every state at once in both themes, which pointer and keyboard alone cannot. Keeping the theme would make the default, System, hard to see on a second visit.
+- **Alternatives considered:** A separate figure for each variant of each §4.10 state. Not chosen: it doubles 12 figures to show what one figure shows.
+
+## D-062 — Stacked-bar segment names go beside the last bar, outside the marks
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted · Changes the §4.6 Variants table
+- **Decision:** In a stacked bar chart, each segment's name is a direct label beside the last bar, outside the marks, in text tokens. Totals stay labeled at the end of each bar.
+- **Reason:** §4.6 asked for "a direct label inside each segment", but COLOR-16 says labels for categorical marks go outside the mark. Segments are categorical marks, and §3 has no label token checked against categorical fills. The two rules could not both be met.
+
+## D-063 — Preview text samples use accented Latin only; U7 still holds for the product
+
+- **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted
+- **Decision:** The preview's sample text uses English and accented Latin ("Zürich", "São Paulo", "Łódź") and no other scripts. §5 says so. U7, which asks screens to be checked with data in more than one script, still applies to the product and to its tests.
+- **Reason:** The stage 4 brief limits the preview's text to accented Latin. The old §5 outline promised "samples in several scripts", so §5 changes. Right-to-left and other scripts in data stay a product requirement (TYPE-07) that the preview does not show.

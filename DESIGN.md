@@ -1,6 +1,6 @@
 # DESIGN.md — Data analysis agent design system
 
-Version 0.3 · Stage 3 of 5 (components) · Last updated 2026-12-17
+Version 0.4 · Stage 4 of 5 (preview) · Last updated 2026-12-18
 
 This is the design system for a web app in which an AI agent analyses a user's CSV or Excel file. It is written for two readers: people who design and review the product, and AI tools that build its screens. An AI tool should be able to build a screen from this document alone.
 
@@ -13,13 +13,13 @@ Sections marked **TODO** are not written yet. They are undefined: do not fill th
 | 0. How to use this document | Written | Stage 1 |
 | 1. Product context | Written | Stage 1 |
 | 2. Principles | Written | Stage 1 |
-| 3. Foundations (tokens) | Written; tokens that components need were added in stage 3 (D-045) | Stages 2–3 |
-| 4. Components | Written | Stage 3 |
-| 5. Preview page | TODO | Stage 4 |
+| 3. Foundations (tokens) | Written; tokens that components need were added in stage 3 (D-045); stage 4 changed `--dash-series-other` and COLOR-06 (D-058, D-060) | Stages 2–4 |
+| 4. Components | Written; stage 4 redrew `icon-info` and changed three §4.6 rows and the focus row of §4.0.1 (D-057, D-059, D-060, D-062) | Stages 3–4 |
+| 5. Preview page | Written | Stage 4 |
 | 6. Verification | TODO | Stage 5 |
 | A. Glossary | Written | Stage 1 |
-| B. Screen checklist | Written; grows each stage | Stages 1–3 |
-| C. Open questions | Q1 to Q10 answered; Q11 to Q15 open | Stages 1–3 |
+| B. Screen checklist | Written; grows each stage | Stages 1–4 |
+| C. Open questions | Q1 to Q15 answered; Q14 and Q15 also stay open outside the first version or this repository; Q16 and Q17 open | Stages 1–4 |
 
 The decisions behind this document, with dates and reasons, are in [DECISIONS.md](DECISIONS.md).
 
@@ -464,7 +464,7 @@ The accent is indigo (D-024). No status color is indigo, so the accent always me
 - **Good:** "See step 3", underlined, inside an explanation.
 - **Bad:** A link shown by color alone that underlines only on hover. *Why:* color alone separates it from the text around it (WCAG 1.4.1), and keyboard users never see the hover.
 
-**COLOR-06 — Focus is always visible.** Every focusable element MUST show, on `:focus-visible`, `outline: var(--outline-width-focus) solid var(--color-focus-ring)` with `outline-offset: var(--outline-offset-focus)`. Rows inside a scrolling list MAY use `outline-offset: calc(-1 * var(--outline-width-focus))` so the outline is not clipped.
+**COLOR-06 — Focus is always visible.** Every focusable element MUST show, on `:focus-visible`, `outline: var(--outline-width-focus) solid var(--color-focus-ring)` with `outline-offset: var(--outline-offset-focus)`. Where a scroll container or another box that clips its content would cut the outline off, the element MUST draw it inside its edge instead, with `outline-offset: calc(-1 * var(--outline-width-focus))`: rows in a scrolling list, a chart's plot in its scroll container, header sort buttons in a table's scroll container, and a scroll container inside a card that clips (D-060).
 - **Good:** A focused step row shows the 2 px indigo outline inside its edges, even while it is also selected.
 - **Bad:** `:focus { outline: none; }` with a background change only. *Why:* the hover background is only 1.07:1 against the step list's surface; keyboard users lose their place (WCAG 2.4.7).
 
@@ -578,7 +578,7 @@ Marker shapes, mark sizes and the legend layout: §4.6. Chart marks sit only on 
 | `--color-data-other` | `#6E707A` | `#737279` | The "Other" group (series beyond the seventh), and every non-highlighted series when one is highlighted (COLOR-15). |
 | `--color-data-highlight` | `#D2410F` | `#FF7A45` | The one emphasized series or value (COLOR-15). |
 
-**Line dashes.** Each series also has a dash pattern, in the same order as its color, used for lines (CHART-01). Values are SVG `stroke-dasharray` lists.
+**Line dashes.** Each series also has a dash pattern, in the same order as its color, used for lines (CHART-01). Values are SVG `stroke-dasharray` lists. Every dash and dot is at least 2px long, so at `--size-chart-line` it covers whole pixels and shows its full color; a 1px dot is spread over two pixels at half strength and falls below 3:1 (D-058).
 
 | Token | Value | Role |
 |---|---|---|
@@ -589,7 +589,7 @@ Marker shapes, mark sizes and the legend layout: §4.6. Chart marks sit only on 
 | `--dash-series-5` | `16px 4px` | Line of series 5: very long dashes. |
 | `--dash-series-6` | `4px 4px` | Line of series 6: short dashes. |
 | `--dash-series-7` | `16px 4px 2px 4px 2px 4px` | Line of series 7: long dash and two dots. |
-| `--dash-series-other` | `1px 6px` | Line of the "Other" group: sparse fine dots, so it reads as background. |
+| `--dash-series-other` | `2px 8px` | Line of the "Other" group: sparse dots, so it reads as background. |
 
 **Sequential scale (D-028).** One hue (blue), seven steps from low to high. Light theme: light to dark; dark theme: dark to light, so higher values always stand further from the background.
 
@@ -1320,6 +1320,23 @@ Each component entry follows the template in §4.0. It uses only tokens from §3
 9. **Don'ts.**
 10. **Rules and examples:** the component's rules, with IDs from §0.1, each with a Good and a Bad example.
 
+**Component IDs.** Each component has an ID. The preview (§5) marks every rendered state with `data-component` set to the ID and `data-state` set to the state's name, and each variant with `data-variant` (D-056, D-061).
+
+| § | Component | ID |
+|---|---|---|
+| 4.0.1 | Status indicator | `status-indicator` |
+| 4.0.4 | Controls (interaction states) | `control` |
+| 4.1 | File upload | `file-upload` |
+| 4.2 | Question input | `question-input` |
+| 4.3 | Analysis step list | `step-list` |
+| 4.4 | Code cell | `code-cell` |
+| 4.5 | Result table | `result-table` |
+| 4.6 | Chart card | `chart-card` |
+| 4.7 | Error and fix display | `fix-display` |
+| 4.8 | Export dialog and report | `export-dialog` |
+| 4.9 | Notifications | `notification` |
+| 4.10 | Agent presence | `agent-status` |
+
 #### 4.0.1 Status indicator
 
 The status indicator shows a lifecycle state everywhere it appears: the step list, step detail, the code cell, notifications and agent status. It is an icon and a label, both in the state's color token, optionally followed by a detail in `--color-text-secondary`:
@@ -1369,7 +1386,7 @@ Interaction states have no icon. They change the control itself:
 |---|---|---|
 | `default` | At rest. | The component's own tokens |
 | `hover` | Rows, list items, menu items and secondary, text and icon buttons take the hover background; the primary button takes its hover fill. Never the only way to reveal an action. | `--color-surface-hover`, `--color-accent-fill-hover` |
-| `focus-visible` | Focus outline outside the element, or inside it for rows in a scrolling list (COLOR-06). | `--color-focus-ring`, `--outline-width-focus`, `--outline-offset-focus` |
+| `focus-visible` | Focus outline outside the element, or inside its edge where a scroll container or a box that clips would cut it off (COLOR-06). | `--color-focus-ring`, `--outline-width-focus`, `--outline-offset-focus` |
 | `pressed` | Pressed background or fill while activated. | `--color-surface-pressed`, `--color-accent-fill-pressed` |
 | `selected` | Selection background, the indicator bar on the leading edge, and `aria-selected` or `aria-current` (COLOR-07). | `--color-selection-bg`, `--color-selection-indicator`, `--border-width-indicator` |
 | `disabled` | Label in the disabled color, boundary in the subtle border; the reason shown as text next to it. | `--color-text-disabled`, `--color-border-subtle` |
@@ -1398,7 +1415,7 @@ All icons are inline SVG from one sprite, included once per page. Drawing rules 
 - **Strokes:** 1.5 units, round caps and joins.
 - **Filled shapes:** a filled shape with cut-outs is one path with `fill-rule="evenodd"`. A cut-out mark (check, cross, exclamation mark, letter i) is at least 2 units wide, so it stays open at 16 px.
 - **Families:** outline icons mean "not finished": `pending`, `running`, `fixing`, `stale`, `cancelled` and the session states before results exist. Filled icons mean "finished" or "needs you": `done`, `fixed`, `error`, `needs-input` and the notice icons.
-- **Distinct in grayscale:** two different status icons differ in their outer shape or in their inner mark, never in color or stroke weight alone. Measured: any two status icons differ in at least 15% of their combined ink at 16 px; the check script rasterizes them.
+- **Distinct in grayscale:** two different status icons differ in their outer shape or in their inner mark, never in color or stroke weight alone. Icons that often sit side by side differ in their outer shape: the notice icons are a disc (`icon-done`), a rounded square (`icon-info`), a triangle (`icon-needs-input`) and an octagon (`icon-error`) (D-057). Measured: any two status icons differ in at least 15% of their combined ink at 16 px; the check script rasterizes them.
 - **Shared icons:** `working` uses `icon-running`, `complete` uses `icon-done` and `stopped` uses `icon-cancelled`, because they mean the same thing as those step states; their labels differ. Notice levels use `icon-info`, `icon-done`, `icon-needs-input` and `icon-error`.
 - **Use:** `<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-done"/></svg>`, sized by `--size-icon`. Icons are always hidden from screen readers; the label or the control's accessible name carries the meaning.
 - **Chart markers:** the `marker-*` symbols are the series markers of §4.6, drawn at `--size-chart-marker` in the series color. They are filled shapes only, follow the same grid and element rules, and any two differ in at least 15% of their ink, measured at the size they are drawn.
@@ -1408,7 +1425,7 @@ Measured by `scripts/check_tokens.py`, which rasterizes each symbol at the size 
 <!-- generated:icons -->
 | Set | Symbols | Drawn at | Smallest ink difference | Between | Required | Result |
 |---|---|---|---|---|---|---|
-| Status icons | 14 | `--size-icon` (16 px) | 15.6% | `icon-done`, `icon-info` | ≥ 15% | pass |
+| Status icons | 14 | `--size-icon` (16 px) | 15.6% | `icon-pending`, `icon-stale` | ≥ 15% | pass |
 | Chart markers | 8 | `--size-chart-marker` (8 px) | 17.9% | `marker-circle`, `marker-square` | ≥ 15% | pass |
 <!-- /generated:icons -->
 
@@ -1430,7 +1447,7 @@ The sprite. Status icons first, then action icons, then chart markers:
   <symbol id="icon-ready" viewBox="0 0 16 16"><path d="M2.75 3.25H13.25V10.75H7.25L4.25 13.25V10.75H2.75Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="icon-planning" viewBox="0 0 16 16"><circle cx="2.75" cy="4" r="1.25" fill="currentColor"/><circle cx="2.75" cy="8" r="1.25" fill="currentColor"/><circle cx="2.75" cy="12" r="1.25" fill="currentColor"/><path d="M6 4H13.5M6 8H13.5M6 12H11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="icon-needs-input" viewBox="0 0 16 16"><path d="M8 1.5L15 14H1ZM7 5.5H9V9.75H7ZM7 11H9V12.75H7Z" fill="currentColor" fill-rule="evenodd"/></symbol>
-  <symbol id="icon-info" viewBox="0 0 16 16"><path d="M8 1A7 7 0 1 0 8 15A7 7 0 1 0 8 1ZM7 7H9V11.75H7ZM8 3.5A1.25 1.25 0 1 0 8 6A1.25 1.25 0 1 0 8 3.5Z" fill="currentColor" fill-rule="evenodd"/></symbol>
+  <symbol id="icon-info" viewBox="0 0 16 16"><path d="M4 1H12A3 3 0 0 1 15 4V12A3 3 0 0 1 12 15H4A3 3 0 0 1 1 12V4A3 3 0 0 1 4 1ZM7 7H9V11.75H7ZM8 3.5A1.25 1.25 0 1 0 8 6A1.25 1.25 0 1 0 8 3.5Z" fill="currentColor" fill-rule="evenodd"/></symbol>
   <symbol id="icon-close" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="icon-chevron-right" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8L6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="icon-chevron-down" viewBox="0 0 16 16"><path d="M3.5 6L8 10.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -2164,7 +2181,7 @@ Tooltip on hover or focus:
 | Card | `--color-surface-base`; `--border-width-default` border in `--color-border-subtle`; `--radius-container`; padding `--space-4` |
 | Title, provenance | Title in section type, `--color-text-primary`; provenance in caption type, `--color-text-secondary`, "Step 4" as a link in `--color-accent-text` |
 | Plot area | Height `--size-chart-plot`; background `--color-surface-base` (the only background chart marks sit on) |
-| Gridlines | `--border-width-default` in `--color-border-subtle`; horizontal only, at the value ticks |
+| Gridlines | `--border-width-default` in `--color-border-subtle`; at the value ticks only, across the plot: horizontal, or vertical when the value axis is horizontal (horizontal bars); a scatter plot draws them at its vertical axis's ticks (D-059) |
 | Axis lines | `--border-width-default` in `--color-border-default`; the value axis line only at zero |
 | Tick labels | Caption type, `--color-text-secondary`, tabular figures |
 | Axis titles, legend text, direct labels | Caption type, `--color-text-primary` (COLOR-13) |
@@ -2183,7 +2200,7 @@ Tooltip on hover or focus:
 |---|---|---|---|
 | Bar | One measure across categories. Horizontal when category names are text; vertical for ordered categories. | Category labels on the axis | Starts at zero; at most 30 bars, the rest grouped into "Other" |
 | Grouped bar | One measure across categories, split by up to 3 series | Bars in legend order within each group; the series marker above each bar | Up to 3 series |
-| Stacked bar | Parts of a total across categories | Segments in legend order from the baseline; a direct label inside each segment tall enough for one caption line | Up to 5 segments; totals labeled at the end |
+| Stacked bar | Parts of a total across categories | Segments in legend order from the baseline; each segment's name as a direct label beside the last bar, outside the marks (COLOR-16, D-062) | Up to 5 segments; totals labeled at the end |
 | Line | A measure over time | Dash pattern, a marker at the last point of each line, direct labels at line ends | Up to 7 series plus "Other" |
 | Scatter | Two measures against each other | Marker shape per series | Up to 5,000 points; above that, a heatmap of binned points |
 | Histogram | The distribution of one measure | Bin edges on the axis | One series; bins of equal width |
@@ -2213,7 +2230,7 @@ A highlighted series (COLOR-15) keeps its marker and dash and takes `--color-dat
 | `point-active` | component | Crosshair (line) or the active mark's ring in `--color-text-primary` (bar, scatter, heatmap); tooltip | The tooltip's values |
 | `data-open` | component | "Show data" expanded into a result table below the plot | "Hide data" |
 | `no-points` | component | Axes without marks and one line in the plot's middle | "Nothing to plot: the result has no rows." |
-| `focus-visible` | interaction | Focus outline around the plot; the active point as in `point-active` | — |
+| `focus-visible` | interaction | Focus outline inside the plot's edge, since the plot scrolls in its own container (COLOR-06); the active point as in `point-active` | — |
 | `hover` | interaction | `point-active` follows the pointer | — |
 
 **Behavior.**
@@ -2744,9 +2761,57 @@ A delivery that breaks any item is not shipped: the app shows the still images u
 
 ## 5. Preview page
 
-> **TODO (stage 4).**
+`preview.html`, at the repository root, renders every token of §3 and every component state of §4 on one page, in both themes, so that this document can be checked against something you can see. It is a sheet of samples, not the product: nothing on it analyses data. All sample data is fictional.
 
-`preview.html`, using `tokens.css`: one self-contained page, with system fonts and no external files, that renders every token (color swatches with their contrast ratios, the type scale with long labels, full-size numbers and samples in several scripts, spacing, radius, elevation, motion) and every component in every state, in the light and the dark theme. Reviewers use it to check this document against something they can see.
+### 5.1 Opening the page
+
+- **Open it from the folder.** Open `preview.html` in a browser straight from the repository folder, by double-click or the browser's "Open File". No server, build or network is needed.
+- **One external file.** The page loads `tokens.css` by relative path and nothing else; keep the two files side by side. All other CSS, the icon sprite of §4.0.2 and one script are inline. There are no external URLs, fonts, images or libraries; text uses the system fonts of `--font-family-ui` and `--font-family-mono`.
+- **Theme.** The "Theme" control at the top chooses System, Light or Dark. System, the default, removes `data-theme` from `<html>` and follows the device; Light and Dark set it (TOKEN-02). The choice is not kept: every load starts at System (D-061).
+- **Reduced motion.** The page follows the device's `prefers-reduced-motion` setting; it has no control of its own for it.
+
+### 5.2 What the page follows
+
+The page is built by the rules it shows.
+
+- **Tokens only.** Every color, font size, space, radius, shadow, duration and easing is a §3 token (U2), and no `--color-tone-*` token is used (TOKEN-01). The only other lengths are breakpoint values in media queries, as in §4, the 1px box that keeps visually hidden text readable to screen readers, and `100vh`, which keeps the contents list within the window.
+- **Structure.** Landmarks: a header (banner) with the title and the theme control, a "Contents" navigation, the main content and a footer. Headings run in order from one `h1`: the four parts are `h2`, each token group and each §4 entry is `h3`, and their subgroups are `h4`.
+- **Keyboard.** A skip link leads to the main content. Every control is a native element or follows the keyboard map of its §4 entry. Focus is always visible (COLOR-06); where a scroll container or a box that clips would cut the outline off, it is drawn inside the element's edge (D-060).
+- **Reflow.** At 320 CSS px the page does not scroll sideways; wide tables, code, charts and layout drawings scroll inside their own focusable containers (LAYOUT-03).
+- **Motion.** Nothing moves until you press a Play button, and loops start only from "Play loops" (MOTION-04). While the device asks for reduced motion, every duration is `0ms`, so samples change at once and the loop button is off with a note saying why (MOTION-03). Loops stop while the tab is hidden.
+
+### 5.3 How the page is organized
+
+After the header and the contents list, the main content has four parts, in the order of this document.
+
+| Part | What it shows | Source |
+|---|---|---|
+| About this page | What the page is, how samples are marked, and that the data is fictional. | §5 |
+| Tokens | **Color and contrast:** every color token with its value in each theme, then every pair of §3.2.8 with its sample and its ratio in each theme, from the generated block (§5.5). **Typography:** each type role with long labels, and truncation by kind (TYPE-06). **Numbers:** one sample per NUM rule. **Spacing and sizes**, **Radius and borders**, **Elevation** with the z-index order. **Dashes and markers:** each series' color, marker and dash on the base and the raised surface, and the highlight. **Motion:** one sample per duration and easing, each played by its own button, and the character's motion tokens as values only. **Timing:** a live tooltip, toast and copy confirmation. | §3 |
+| Shared parts | **Status indicator:** every session and step state of §1.6 and the four notice levels. **Interaction states:** each state of §1.6.3 on a control. **Icons:** every symbol of the sprite, and the status icons that are closest in shape side by side in grayscale (D-057). **Workspace layout:** S2 at both breakpoints and as one column. **Controls:** fields, checkboxes, tabs, a tooltip and a menu, and the dialog frame; buttons appear with the interaction states. | §4.0 |
+| Components | One section per entry from 4.1 to 4.10, with a sample of every state in its States table and of every variant. Charts are inline SVG drawn from small inline data, with the series colors, dashes and markers of §4.6; every chart with an "Other" group draws its dash (D-058). | §4.1–§4.10 |
+
+### 5.4 How samples are marked
+
+- **One figure per sample.** Each sample is a `<figure>` whose caption names the component ID, the state and, in a small label, the state's kind: session, step, component or interaction.
+- **Attributes.** The figure carries `data-component`, one of the IDs in the §4.0 table, and `data-state`, a state from §1.6 or from the component's States table (D-056). When a component has variants, `data-variant` names the variant shown; a variant shown in its plain state has `data-state="default"`. In 4.10, each state figure holds both variants, each block marked with its own `data-variant` (D-061).
+- **Interaction states are drawn, not waited for.** Hover, pressed and focus samples use the classes `is-hover`, `is-pressed` and `is-focus`, which apply the same rules as the real states. The real controls on the page still respond to the pointer and the keyboard.
+- **Samples are static.** They are not live regions, do not move focus and do not trap it. The export dialog is drawn in place on its scrim, not as a modal. The live parts use the page's own live regions: one status region (STATUS-03), the toast region (§4.9), and in each chart the region that reads the active point while the plot has focus (§4.6).
+- **Live parts.** The theme control, the motion samples, tooltips, the toast, copy buttons, disclosures, tabs, and the charts' pointer and keyboard navigation work as §4 describes.
+
+### 5.5 Generated and computed values
+
+- **Contrast block.** The color table and the contrast pairs sit between `<!-- generated:preview-contrast -->` markers. `python3 -I scripts/check_tokens.py --write` fills them from `tokens.css` and §3, as it fills the tables in this document; without `--write`, the script fails while the block is out of date. Ratios are never typed by hand. Tone tokens are painted through the first token that points to them (TOKEN-01).
+- **Token values.** Values shown next to token names, such as "0.75rem" or "200ms", are read from `tokens.css` in the browser and follow the active theme and reduced motion.
+- **Charts.** Each chart reads its data from a JSON block inside its card. Axis labels follow NUM-08, values in tooltips show their unit, and each chart has its text summary and its data table (CHART rules, §4.6).
+- Everything else on the page is plain HTML, edited by hand. If the page and this document disagree, this document wins (D-006): fix the page, or record a decision and change the document first.
+
+### 5.6 What the page does not show
+
+- **The character.** No character asset exists yet (Q15), so none is drawn or loaded. In 4.10 a dashed box labelled "Still image" marks where each state's still image goes, beside the text that carries the state (AGENT-01). Q17 asks whether this stand-in is acceptable.
+- **Other scripts.** Text samples use English and accented Latin, such as "Zürich", "São Paulo" and "Łódź", and no other scripts (D-063). U7 still asks screens to be tested with data in more than one script. Q16 asks whether the preview should show them.
+- **Exported and printed reports.** The report is shown as S3 shows it in the app. The exported file and the print stylesheet (§4.8) are not rendered.
+- **Long tables.** The full-table variant shows 12 rows; virtual scrolling beyond 1,000 rows (§4.5) is not shown.
 
 ---
 
@@ -2791,7 +2856,7 @@ Go through this before delivering any screen. Items that point at a TODO section
 - [ ] Contrast: text ≥ 4.5:1 at every size; control boundaries, icons and focus indicators ≥ 3:1 (§3.2.8). Text inside data marks uses the step's label token (COLOR-16).
 - [ ] Status colors only for states and notices; never for negative numbers or series (COLOR-09).
 - [ ] Charts: at most seven named series plus "Other", in fixed order; legend and labels in text colors (COLOR-11 to COLOR-13). Every series has its marker and, for lines, its dash, always drawn; marks are never below `--size-chart-line` and `--size-chart-marker`; one value axis; a data table and a text summary (CHART-01 to CHART-05).
-- [ ] Every action works with the keyboard as in the component's keyboard map; focus is always visible and never moves without a user action (P4).
+- [ ] Every action works with the keyboard as in the component's keyboard map; focus is always visible, drawn inside the element's edge where a scroll container or a box that clips would cut it off, and never moves without a user action (P4, COLOR-06).
 - [ ] One visually hidden status live region per screen announces state changes once; status indicators and timers are not live regions (STATUS-03). Only the `needs-input` notification interrupts (NOTIFY-01).
 - [ ] Nothing that must be read disappears on a timer; toasts only confirm the user's own actions (TIME-01, NOTIFY-02).
 - [ ] Anything that moves for more than 5 s can be paused, with the one pause control in agent status, which also slows elapsed times to whole minutes; `prefers-reduced-motion` is respected; nothing flashes more than 3 times per second (P4, MOTION-03, MOTION-05, AGENT-02). Durations and easing come from motion tokens (MOTION-01).
@@ -2800,7 +2865,8 @@ Go through this before delivering any screen. Items that point at a TODO section
 - [ ] Tested with long labels and column names, full-size and negative numbers, codes, units, and data in more than one script (U7).
 - [ ] Works at 200% zoom and at 320 CSS px wide, with only the two breakpoints; wide tables, code and charts scroll inside their own containers; space for results is reserved while steps run (§1.3, LAYOUT-01 to LAYOUT-04).
 - [ ] An exported report opens offline, reflows from 360 CSS px, and prints in grayscale with every series told apart (EXPORT-02 to EXPORT-04).
-- [ ] If you changed a token, a state, an icon or §4: DESIGN.md changed first, and `python3 -I scripts/check_tokens.py` exits 0.
+- [ ] Compared with `preview.html` in both themes: each component on the screen looks and behaves like its sample, state by state (§5).
+- [ ] If you changed a token, a state, an icon or §4: DESIGN.md changed first, `python3 -I scripts/check_tokens.py --write` refreshed the generated tables and the preview's contrast block, and `python3 -I scripts/check_tokens.py` exits 0.
 - [ ] Your reply names the rule IDs you followed and any you could not (U9).
 
 ## Appendix C — Open questions
@@ -2817,8 +2883,10 @@ Go through this before delivering any screen. Items that point at a TODO section
 | Q8 | Is a 3D character in the first version? If so, does it have a name or a personality? | §3.8, §4.10 | Stage 2 (motion), stage 3 | Answered 2026-12-17: yes; calm, no name yet, only in the agent status region, mirrors the session states. D-020 |
 | Q9 | One density, or a compact and a comfortable mode? | §3.5 | Stage 2 | Answered 2026-12-17: one density. D-021 |
 | Q10 | Is the exported report read on phones (assumption A2)? | §4.8 | Stage 3 | Answered 2026-12-17: yes, from 360 CSS px; A2 confirmed. D-039 |
-| Q11 | Two readings of the file limits: is "MB" 1,000,000 bytes, and do the row and column limits apply to each sheet rather than to the whole workbook? | §4.1, D-037 | Stage 4 | Open; provisionally yes to both (D-037) |
-| Q12 | Should the exported report follow the reader's light or dark preference, or always open in the light theme? | §4.8, D-038 | Stage 4 | Open; provisionally it follows the reader's preference (D-038) |
-| Q13 | When the user presses "Retry" on a step in `error`, does the agent get three new attempts, or only one? | §4.7, D-035 | Stage 4 | Open; provisionally three new attempts (D-035) |
-| Q14 | Should a later version add browser system notifications or sound for `needs-input` and finished runs? | §4.9, D-046 | After the first version | Open; not in the first version (D-046) |
-| Q15 | Who approves the character's form and art direction in the data agent project, and against which brief? | §4.10, D-048 | Before the asset is made | Open |
+| Q11 | Two readings of the file limits: is "MB" 1,000,000 bytes, and do the row and column limits apply to each sheet rather than to the whole workbook? | §4.1, D-037 | Stage 4 | Answered 2026-12-18: yes to both; the 100 MB limit applies to the whole file. D-051 |
+| Q12 | Should the exported report follow the reader's light or dark preference, or always open in the light theme? | §4.8, D-038 | Stage 4 | Answered 2026-12-18: it follows the reader's preference and always prints with the grayscale print stylesheet. D-052 |
+| Q13 | When the user presses "Retry" on a step in `error`, does the agent get three new attempts, or only one? | §4.7, D-035 | Stage 4 | Answered 2026-12-18: a new run of the step with three attempts: the original and up to two fixes. D-053 |
+| Q14 | Should a later version add browser system notifications or sound for `needs-input` and finished runs? | §4.9, D-046 | After the first version | Answered for the first version 2026-12-18: neither. Open for a later version. D-054 |
+| Q15 | Who approves the character's form and art direction in the data agent project, and against which brief? | §4.10, D-048 | Before the asset is made | Answered 2026-12-18: the project owner approves, against §3.8.1, §4.10 and D-048. The design itself stays open in the data agent project. D-055 |
+| Q16 | U7 asks for testing with data in more than one script, but the preview's text is accented Latin only (D-063). Should the preview also show right-to-left and other scripts? | §5, U7, TYPE-07 | Stage 5 | Open |
+| Q17 | Until the character's still images exist, the preview marks their place with a dashed box labelled "Still image". MOTION-08 calls an empty box a mistake in the product. Is this stand-in acceptable in the preview, or should 4.10 show only the text until the images exist? | §4.10, §5, MOTION-08 | Stage 5 | Open |
