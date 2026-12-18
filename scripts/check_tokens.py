@@ -32,16 +32,21 @@ What it checks (DESIGN.md §3.1, §3.2.6, §3.2.8, §4, D-034, D-049):
 10. Raw values and layout. §4 has no raw colors, and no lengths or durations
    except breakpoint values in media queries; step detail keeps at least
    --size-region-detail-min at both breakpoints.
+11. Preview (preview.html, §5). Its generated contrast block, every color
+   token and every required pair with its ratio in each theme, matches what
+   this script computes.
 
 Usage:
     python3 -I scripts/check_tokens.py          check, and print the tables
     python3 -I scripts/check_tokens.py --write  also replace the generated
-                                                tables in DESIGN.md
+                                                tables in DESIGN.md and the
+                                                contrast block in preview.html
 
 Exit status: 0 when every check passes, 1 when a check fails, 2 when the
 script's own self-test fails. Python standard library only.
 """
 
+import html
 import itertools
 import math
 import re
@@ -53,6 +58,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CSS_PATH = ROOT / "tokens.css"
 DOC_PATH = ROOT / "DESIGN.md"
+PREVIEW_PATH = ROOT / "preview.html"
 
 # Thresholds. Each one is stated and justified in DESIGN.md.
 TEXT_MIN = 4.5             # WCAG 1.4.3, applied to all text sizes (§3.2.8)
@@ -1157,6 +1163,80 @@ def check_components(doc, themed, failures):
     return "\n".join(rows), counts
 
 
+# ---------------------------------------------------------------- the preview's contrast block
+
+def preview_contrast(themed, failures):
+    """The generated block of preview.html (§5): every color token with its value in each
+    theme, then every required pair with its ratio in each theme. Swatches use var() only.
+    Tone tokens are painted through the first token that aliases them (TOKEN-01)."""
+    light = themed["light"]
+    names = [n for n in light if n.startswith("--color-")]
+    alias = {}
+    for n in names:
+        m = re.fullmatch(r"var\((--color-tone-[a-z0-9-]+)\)", light[n].strip())
+        if m and not n.startswith("--color-tone-"):
+            alias.setdefault(m.group(1), n)
+
+    def paint(n):
+        return alias.get(n, n)
+
+    def value(n, theme):
+        v = resolve(n, themed[theme], failures)
+        return html.escape(v.upper() if v and v.startswith("#") else (v or "?"))
+
+    out = ['<h4 class="t-label" id="color-tokens">Color tokens</h4>',
+           '<div class="scroll" role="region" aria-labelledby="color-tokens" tabindex="0">',
+           '<table class="ref-table">',
+           '<thead><tr><th scope="col">Token</th><th scope="col">Swatch</th><th scope="col">Light</th>'
+           '<th scope="col">Dark</th></tr></thead>',
+           "<tbody>"]
+    for n in names:
+        note = ""
+        if paint(n) != n:
+            note = f' <span class="t-caption secondary">shown through <code>{paint(n)}</code></span>'
+        out.append(f'<tr><td><code>{n}</code>{note}</td>'
+                   f'<td><span class="swatch-chip" style="background-color: var({paint(n)})"></span></td>'
+                   f'<td><code>{value(n, "light")}</code></td><td><code>{value(n, "dark")}</code></td></tr>')
+    out += ["</tbody>", "</table>", "</div>"]
+
+    label = {"text": "4.5:1", "non-text": "3:1", "exempt": "none (disabled)"}
+    pairs = required_pairs()
+    out += ['<h4 class="t-label" id="contrast-pairs" style="margin-top: var(--space-5)">Contrast pairs</h4>',
+            f'<p class="t-caption secondary">{len(pairs)} pairs, each in both themes.</p>',
+            '<div class="scroll" role="region" aria-labelledby="contrast-pairs" tabindex="0">',
+            '<table class="ref-table">',
+            '<thead><tr><th scope="col">Sample</th><th scope="col">Foreground</th><th scope="col">Background</th>'
+            '<th scope="col" class="n">Light</th><th scope="col" class="n">Dark</th><th scope="col" class="n">Required</th></tr></thead>',
+            "<tbody>"]
+    for fg, bg, kind in pairs:
+        ratios = []
+        for theme in THEMES:
+            f, b = color(fg, theme, themed, failures), color(bg, theme, themed, failures)
+            ratios.append(f"{truncate2(contrast(f, b)):.2f}:1" if f and b else "?")
+        if kind == "non-text":
+            sample = (f'<span class="swatch-pair" style="background-color: var({paint(bg)})">'
+                      f'<span class="swatch-mark" style="background-color: var({paint(fg)})"></span></span>')
+        else:
+            sample = (f'<span class="swatch-pair" style="color: var({paint(fg)}); '
+                      f'background-color: var({paint(bg)})">Aa 123</span>')
+        out.append(f'<tr><td>{sample}</td><td><code>{fg}</code></td><td><code>{bg}</code></td>'
+                   f'<td class="n">{ratios[0]}</td><td class="n">{ratios[1]}</td><td class="n">{label[kind]}</td></tr>')
+    out += ["</tbody>", "</table>", "</div>"]
+    return "\n".join(out)
+
+
+def replace_block(text, key, block, write, where, failures):
+    pattern = re.compile(rf"<!-- generated:{re.escape(key)} -->\n.*?\n<!-- /generated:{re.escape(key)} -->", re.S)
+    found = pattern.search(text)
+    if write and found:
+        return text[:found.start()] + block + text[found.end():]
+    if not found:
+        failures.append(f"{where} has no generated:{key} block")
+    elif found.group(0) != block:
+        failures.append(f"{where} generated:{key} block is out of date: run with --write")
+    return text
+
+
 def generated_block(key, body):
     return f"<!-- generated:{key} -->\n{body}\n<!-- /generated:{key} -->"
 
@@ -1201,6 +1281,16 @@ def main(argv):
     if write:
         DOC_PATH.write_text(doc, encoding="utf-8")
         print("Wrote the generated tables into DESIGN.md.")
+
+    if PREVIEW_PATH.exists():
+        preview = PREVIEW_PATH.read_text(encoding="utf-8")
+        block = generated_block("preview-contrast", preview_contrast(themed, failures))
+        updated = replace_block(preview, "preview-contrast", block, write, "preview.html", failures)
+        if write and updated != preview:
+            PREVIEW_PATH.write_text(updated, encoding="utf-8")
+            print("Wrote the contrast block into preview.html.")
+    else:
+        failures.append("preview.html is missing (§5)")
 
     print(f"Tokens checked: {len(doc_tokens)}. Contrast pairs: {len(required_pairs())} per theme.")
     print("Section 4: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + ".")

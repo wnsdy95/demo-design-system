@@ -8,13 +8,13 @@ A public demo that shows, stage by stage, how to write a high-quality DESIGN.md 
 
 | File | Contents | Status |
 |---|---|---|
-| `DESIGN.md` | The design system: how to use it, product context, principles, tokens, components. Source of truth. | Stages 1–3 written (§0–§4) |
+| `DESIGN.md` | The design system: how to use it, product context, principles, tokens, components, the preview page. Source of truth. | Stages 1–4 written (§0–§5) |
 | `DECISIONS.md` | Dated, append-only log of decisions and their reasons. | Ongoing |
 | `CLAUDE.md` | This file: purpose, layout, working rules. | — |
 | `README.md` | Repository title. | — |
-| `tokens.css` | CSS custom properties that mirror DESIGN.md §3, light, dark and reduced motion. | Stages 2–3 written |
-| `preview.html` | One page that renders the tokens and components. | Stage 4 |
-| `scripts/check_tokens.py` | Compares `tokens.css` with DESIGN.md §3, computes contrast and color-vision results, checks what §4 states (states, status indicator, icons, rules, raw values, layout), and generates the §3 and §4.0.2 tables. Python standard library only. | Stages 2–3 written |
+| `tokens.css` | CSS custom properties that mirror DESIGN.md §3, light, dark and reduced motion. | Stages 2–4 written |
+| `preview.html` | One page that renders every token and every component state in both themes (DESIGN.md §5). Opens from the folder; loads only `tokens.css`. | Stage 4 written |
+| `scripts/check_tokens.py` | Compares `tokens.css` with DESIGN.md §3, computes contrast and color-vision results, checks what §4 states (states, status indicator, icons, rules, raw values, layout), and generates the §3 and §4.0.2 tables and the contrast block in `preview.html`. Python standard library only. | Stages 2–4 written |
 
 ## Stages
 
@@ -27,6 +27,7 @@ After each stage: commit, push, stop and wait for review. Do not start the next 
 - Record every decision in DECISIONS.md with the date and the reason.
 - DESIGN.md wins. If another file disagrees with it, fix that file, or record a decision and change DESIGN.md first.
 - After changing a token, a state, an icon or §4: change DESIGN.md first, then `tokens.css`, then run `python3 -I scripts/check_tokens.py --write` and `python3 -I scripts/check_tokens.py`. Commit only when the second exits 0.
+- If `preview.html` shows a component or token differently from DESIGN.md, fix the page, or record a decision and change DESIGN.md first. The page's contrast block is generated: never edit it by hand.
 - Work only inside this folder. Do not read or print other folders, the home folder, global settings or environment variables (no `env`, no `echo $PATH`).
 - Use relative paths in shell commands. Do not use commands that print file owners, such as `ls -l`.
 - Do not install packages. Use only Markdown, JSON, CSS and HTML; scripts use only the Python standard library.
