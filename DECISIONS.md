@@ -71,6 +71,16 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 | D-061 | 2026-12-18 | Preview page conventions | Accepted |
 | D-062 | 2026-12-18 | Stacked-bar segment names go beside the last bar, outside the marks | Accepted |
 | D-063 | 2026-12-18 | Preview text samples use accented Latin only; U7 still holds for the product | Accepted |
+| D-064 | 2026-12-18 | The preview stays in English and accented Latin; the checks confirm it is ready for other scripts (Q16) | Accepted |
+| D-065 | 2026-12-18 | The "Still image" box is for the preview only; the product shows the text alone until the images exist (Q17) | Accepted |
+| D-066 | 2026-12-18 | TYPE-07 covers column names and text values, not numbers; SVG text also takes `unicode-bidi: plaintext` | Accepted |
+| D-067 | 2026-12-18 | Variant IDs live in the §4.0 table; a difference that is a state is not a variant | Accepted |
+| D-068 | 2026-12-18 | The checks: one command, a separate module for the preview, a self-test in memory | Accepted |
+| D-069 | 2026-12-18 | The light theme's default border is darker, so controls keep 3:1 on tinted backgrounds | Accepted |
+| D-070 | 2026-12-18 | Read-through of §0–§3: number, type and state rules made exact where the document and the page disagreed | Accepted |
+| D-071 | 2026-12-18 | The first version does not design for increased-contrast or forced-colors modes (Q18) | Accepted |
+| D-072 | 2026-12-18 | Read-through of §4.0–§4.5: notices, menus, toggles, sorting and the samples made to agree | Accepted |
+| D-073 | 2026-12-18 | Read-through of §4.6–§5: chart behavior, fix display labels, toggles and the report made to agree | Accepted |
 
 ---
 
@@ -732,3 +742,202 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 - **Date:** 2026-12-18 · **Stage:** 4 · **Status:** Accepted
 - **Decision:** The preview's sample text uses English and accented Latin ("Zürich", "São Paulo", "Łódź") and no other scripts. §5 says so. U7, which asks screens to be checked with data in more than one script, still applies to the product and to its tests.
 - **Reason:** The stage 4 brief limits the preview's text to accented Latin. The old §5 outline promised "samples in several scripts", so §5 changes. Right-to-left and other scripts in data stay a product requirement (TYPE-07) that the preview does not show.
+
+## D-064 — The preview stays in English and accented Latin; the checks confirm it is ready for other scripts (Q16)
+
+- **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted · Answers Q16
+- **Decision:** The preview's text stays in English and accented Latin, like every file in this repository (D-063). Instead of showing other scripts, the stage 5 checks confirm in code that the page is ready for them:
+  - every column name and text value in the result-table and chart-card samples carries `dir="auto"` on its cell or inside it;
+  - the script writes data text only through `dataText()`, which sets `dir="auto"`;
+  - the page's CSS uses no physical left or right property or value where a logical one exists.
+- **Reason:** The answer to Q16. These checks cover what samples in other scripts would have shown, which is whether data text takes its own direction, without adding scripts that no other file uses. U7 still asks product screens to be tested with data in more than one script. That stays a task for a person (DESIGN.md §6).
+
+## D-065 — The "Still image" box is for the preview only; the product shows the text alone until the images exist (Q17)
+
+- **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted · Answers Q17
+- **Decision:** The preview's 4.10 samples keep the dashed box labelled "Still image". It marks an asset that does not exist yet. DESIGN.md §4.10 and §5.6 now say that the product shows the text alone, meaning the label, caption and progress, with no box, placeholder or empty space, until the still images are delivered. MOTION-08 is unchanged and applies from then on. The character is made in the data agent project (Q15, D-055).
+- **Reason:** The answer to Q17. On a sample sheet the box shows where the image will go and how much room it takes. In the product an empty box looks broken, which is MOTION-08's Bad example, so the product shows nothing there until it has the images.
+
+## D-066 — TYPE-07 covers column names and text values, not numbers; SVG text also takes `unicode-bidi: plaintext`
+
+- **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted · Changes TYPE-07
+- **Decision:**
+  - Column names, and data values that are text, take `dir="auto"` on their cell or on an element inside it. Text values include names, categories, dates written as text, identifiers and codes (NUM-02).
+  - A numeric column's header takes `dir="auto"` on an element inside the cell, so the cell keeps the right alignment of NUM-04.
+  - Numbers formatted by §3.4 keep the UI's left-to-right direction and MUST NOT take `dir="auto"`. These are measures, axis ticks, totals and the missing-value markers in number cells.
+  - SVG ignores `dir`, so chart text with `dir="auto"` also takes `unicode-bidi: plaintext`. The label's anchor stays where the chart put it.
+  - The preview's script writes every text through `dataText()` or `uiText()`. It builds the chart data table and the chart tooltip from elements, not HTML strings, so data is never parsed as markup.
+- **Reason:** The stage 5 brief asks whether TYPE-07 covers number cells.
+  - Formatted numbers hold digits, separators, signs and Latin unit letters, never right-to-left letters, so `dir="auto"` gains nothing on them.
+  - A number cell whose direction followed its content could move its alignment and its sign. In a right-to-left paragraph, "−0.8" shows its minus sign on the right.
+  - In the built-in browser, `dir="auto"` on SVG `<text>` changed nothing, while `unicode-bidi: plaintext` ordered a right-to-left label correctly and kept its anchor.
+  - The old chart script inserted category and series names into the data table as HTML strings without escaping them.
+- **Alternatives considered:** `dir="auto"` on every cell, numbers included. Not chosen: numbers would rely on the browser's fallback direction for no gain, and a check could not tell a misplaced `dir` from a deliberate one.
+
+## D-067 — Variant IDs live in the §4.0 table; a difference that is a state is not a variant
+
+- **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted · Extends D-056 and D-061
+- **Decision:**
+  - The §4.0 Component IDs table gains two columns. **States** names the states a component's samples must cover: lists from §1.6, or the component's own States table. **Variants** gives each variant's ID for `data-variant`; variants that the preview does not draw come after "not in the preview".
+  - Each Variants part names its variants' IDs in backticks.
+  - The code cell's read-only view and editor, and the fix display's `fixing`, `fixed` and `error` forms, are states, so those two components have no variants.
+  - The status indicator's variants are its four notice rows: `notice-info`, `notice-success`, `notice-warning` and `notice-error`.
+  - The controls' variants are `button`, `field`, `checkbox`, `tabs`, `tooltip`, `menu` and `dialog`.
+  - The preview follows:
+    - the "line-highlight" sample is the `line` variant;
+    - "dialog-unfinished" is the `dialog` variant;
+    - the tooltip-and-menu sample is split into `tooltip` and `menu`;
+    - "fields" becomes `field`;
+    - a `button` sample is added.
+- **Reason:** The coverage check needs one list of variants per component, kept in the document. Before this decision:
+  - variants were prose;
+  - the page used IDs the document never defined, such as "line-highlight", "dialog-unfinished" and "tooltip-menu";
+  - two Variants parts listed states.
+
+## D-068 — The checks: one command, a separate module for the preview, a self-test in memory
+
+- **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted
+- **Decision:**
+  - `scripts/check_preview.py` holds checks a to g of DESIGN.md §6. `scripts/check_tokens.py` loads it, so `python3 -I scripts/check_tokens.py` stays the one command.
+  - `python3 -I scripts/check_tokens.py --self-test` runs each check on a copy of a file that is broken on purpose and held in memory. It fails if any check passes on its broken copy. No broken copy is written to disk.
+  - §5.2 holds two lists that the check reads: the table of numbers the page's CSS may use, and the custom properties the page declares. Changing either is a change to DESIGN.md.
+  - The page's script writes text only through `dataText()` and `uiText()`. The check confirms this, and that `dataText()` sets `dir="auto"`. A person checks which of the two each call uses (§6).
+  - Each failure names the file, the place and, in square brackets, the rule.
+- **Reason:** The stage 5 brief asks for one documented command and for checks that keep the document and the preview from drifting apart.
+  - A separate file keeps `check_tokens.py` about tokens and §4.
+  - Tables in §5.2 make every exception part of the document.
+  - The script writes chart text when the page runs, so a check of the markup alone would pass without ever seeing it.
+- **Alternatives considered:**
+  - Every check in `check_tokens.py`. Not chosen: one file of about 2,000 lines doing two jobs.
+  - Running the page in a headless browser. Not chosen: the scripts may use the Python standard library only.
+
+## D-069 — The light theme's default border is darker, so controls keep 3:1 on tinted backgrounds
+
+- **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted · Changes `--color-border-default` and CONTROL-03
+- **Decision:**
+  - `--color-border-default` changes from `#858D97` to `#808892` in the light theme. The dark value stays `#727A85`.
+  - The checks now require 3:1 for the default border on `--color-surface-hover`, `--color-selection-bg` and the four notice backgrounds, and for the focus ring on the notice and diff backgrounds.
+  - CONTROL-03 stays. The pressed background is still below 3:1, at 2.89:1 light and 2.85:1 dark. So a bordered control never sits on a hover or pressed background, because a hovered container turns pressed when clicked.
+- **Reason:** The stage 5 read-through computed the default border on every background. Six light-theme pairs fell below 3:1, though §3.2.8 named only one:
+  - hover: 2.91:1;
+  - selection: 2.89:1;
+  - notice info, success and error: 2.95, 2.97 and 2.91:1.
+
+  The error notice holds the "Edit step" and "Retry" buttons (§4.7), and an upload error holds the encoding select (§4.1). So real controls failed WCAG 1.4.11. `#808892` is the lightest step of the same gray that clears 3:1 on all of them: 3.09:1 on selection, 3.11:1 on hover and the error notice. Against the base surface it is 3.58:1.
+- **Alternatives considered:** Extending CONTROL-03 to notice and selection backgrounds, and moving the error notice's actions outside it. Not chosen: it changes §4.7's layout, and a checkbox in a selected row would still fail. Darkening the border fixes every case at once, and the checks now hold it.
+
+## D-070 — Read-through of §0–§3: number, type and state rules made exact where the document and the page disagreed
+
+- **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted · Changes P3, P5, NUM-04, NUM-07, NUM-08, NUM-10, NUM-11, TYPE-02, §1.6.2, §1.6.3 and §3.8
+- **Decision:**
+  - **NUM-08.** Key figures and prose use a suffix with up to 3 significant digits, and trailing zeros after the decimal point are dropped (`−$1.2M`, not `−$1.20M`). An exact count that a provenance line or a sentence states as a count is written in full ("12,480 rows").
+  - **NUM-10.** While motion is paused, a live timer shows whole minutes, rounded up so it never reads `0 min`, and updates once a minute.
+  - **NUM-04.** Date and time columns align like numbers, right-aligned in tabular figures. Booleans and identifiers are text, aligned to the start.
+  - **NUM-11.** A marker's glyph is hidden from screen readers. Its accessible name ("missing") is visually hidden text beside it, because `aria-label` does not name a plain element.
+  - **NUM-07 and §3.4.** A duration column reads "Duration (s)", with bare numbers in its cells.
+  - **TYPE-02.** Inline code takes the code family and size, and keeps the line height of the text around it.
+  - **§1.6.2.** Editing a `running` or `fixing` step, or an earlier one, stops the run and returns the step to `pending` (D-047). When an earlier step is edited, later steps in `error` or `cancelled` also return to `pending`.
+  - **§1.6.3.** The `read-only` example is a step's code before the user presses Edit. `selected` takes COLOR-07's treatment, not "a weight change".
+  - **§3.8.** Selected backgrounds may fade, over `--motion-duration-feedback`, as §4.0.1 already said.
+  - **P3 and P5.** P3 points to §4.0.1 for every state's label, and §1.6.1's column is "Label", not "Example label". P5 no longer allows decimal-point alignment, which NUM-04 does not.
+  - **Roles.** No token role names a control that §4 does not define (radio buttons, switches, status dots). Tooltips use `--radius-control`, and progress-bar tracks use `--color-border-subtle`. `--color-accent-fill` and COLOR-04 name the upload area's drag-over border.
+  - **The page.** It now shows `--font-family-ui`, the weights of every type role, and the values of `--radius-round`, the shadows and the easings. It also shows a NUM-04 row, and NUM-11 markers with hidden glyphs.
+- **Reason:** In each case the page did one thing and the document said another, or two rules said different things:
+  - `−$1.2M` broke "3 significant digits";
+  - "Updated 2 min" had no rule;
+  - the page right-aligned dates under no rule;
+  - "Duration (ms)" broke NUM-10;
+  - D-047 already let the user edit a running step, but §1.6.2 had no transition for it.
+
+  Each fix follows what the product needs. The rule now says what the page shows.
+
+## D-071 — The first version does not design for increased-contrast or forced-colors modes (Q18)
+
+- **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted for the first version · Answers Q18 for the first version
+- **Decision:** §1.3 no longer lists the OS increased-contrast setting as supported. The product follows the reduced-motion setting. Its colors already meet §3.2.8 in both themes. A later version of this document may design for `prefers-contrast: more` and `forced-colors: active`.
+- **Reason:** §1.3 named the increased-contrast setting, but no token, rule or sample handled it. In forced-colors mode, parts drawn as backgrounds would disappear: swatches, progress fills and selection bars. Designing for these modes means new rules for every component, which is beyond a review stage. So the document now says plainly what the first version does not do, and Q18 records who owns the rest.
+
+## D-072 — Read-through of §4.0–§4.5: notices, menus, toggles, sorting and the samples made to agree
+
+- **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted · Changes COLOR-10, CONTROL-04, LAYOUT-04, §4.0.4 and §4.1 to §4.5
+- **Decision:**
+  - **Notice level (COLOR-10, §4.0.1).** Icons stay hidden from screen readers (§4.0.2). A notice's title says the level, in visible words or as visually hidden text at its start ("Warning: "). Before this, three places said three things, and one of them, "the icon's accessible name", contradicted §4.0.2.
+  - **Controls (§4.0.4, CONTROL-04).**
+    - A menu is a button with `aria-haspopup="menu"` and `aria-expanded`, and a `role="menu"` of `menuitem` items (`menuitemradio` for a choice), with Up, Down, Home, End, Enter, Space and Escape.
+    - A disabled checkbox's label is `--color-text-disabled`.
+    - A disabled icon button, which cannot take focus, gives its reason as visible text beside it.
+  - **Reserved space (LAYOUT-04).** Reserved space is drawn as the page drew it, a dashed `--color-border-subtle` frame, or a table header with empty rows, with the status indicator centered.
+  - **Upload (§4.1).** Once the first question is asked, the file is fixed. Replace is `disabled`, with its reason, and the file name is `read-only`.
+  - **Question input (§4.2).**
+    - The field clears once the question is accepted.
+    - During a run, the placeholder is "Ask a follow-up question" and the button says "Queue".
+    - "Replace queued question" is one of the button labels.
+  - **Step list (§4.3).**
+    - The rerun preview keeps the duration: "Done · 1.2 s · will rerun".
+    - The header counts every step in the list, follow-up steps included.
+    - "Follow the run" is a toggle with a fixed label and `aria-pressed`, shown on with the selection look (COLOR-07).
+    - The question divider is read by screen readers and is not counted as a step.
+  - **Result table (§4.5).**
+    - Text sorts by locale-aware collation (`Intl.Collator`, English), numbers by value and dates in time order. Missing values sort last.
+    - The sort button covers the header cell and uses hover and pressed backgrounds, never the accent.
+    - A text first column stays in place when the table scrolls sideways.
+    - Tab also reaches rounded cells that have a tooltip (NUM-12).
+    - "Show first 10 rows" returns to the preview.
+    - Copying announces "Table copied".
+    - The outdated notice is an info notice; the step list shows the `stale` state.
+  - **The page.**
+    - Each code-cell attempt has its own code and output.
+    - The copy buttons copy everything and announce what §4 says.
+    - The attempt and layout tabs work.
+    - The sorted sample is in collation order.
+    - Markers have hidden glyphs and visible-to-screen-reader names.
+    - Every sample uses only the menu items, options and reasons that §4 defines.
+    - A second `error` sample shows the encoding select inside an upload error.
+- **Reason:** The read-through found 39 places in §4.0–§4.5 where the page and the document disagreed, or where the document disagreed with itself. Some samples were wrong:
+  - code-point order put "Montréal" before "Málaga" and left "Århus" and "Łódź" out of the first ten;
+  - the first attempt's code could not produce its own error;
+  - sort buttons turned accent-colored on hover, against §4.5's Don'ts.
+
+  Elsewhere the page had to choose because the document was silent: menu roles, the divider, the toggle. The rules now say what was chosen. Where a sample showed something §4 never defined, such as a CSV export or a "Copy data" menu item, the sample changed, not the document.
+
+## D-073 — Read-through of §4.6–§5: chart behavior, fix display labels, toggles and the report made to agree
+
+- **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted · Changes CHART-01, STATUS-01, STEP-04, §1.6.3, §4.6 to §4.10 and §5; records the owner's reading of D-058
+- **Decision:**
+  - **"Other" (the owner's reading of D-058, accepted at the stage 4 review).** "Every chart sample" means every chart with an "Other" group. Line charts draw its dash and ring marker, and scatter charts its ring marker; both name it. Bar charts show it by its gray color and its label only. In a stacked bar, every segment is named beside the bar, "Other" included, and no label is dropped.
+  - **Second cues (CHART-01).** Every series keeps the second cue that the §4.6 Variants table gives its chart type, always drawn. Markers belong only to the types whose cue is a marker: line, grouped bar and scatter.
+  - **Chart behavior (§4.6).**
+    - Values carry their unit everywhere outside the axes. Table headers read "North (USD M)", and tooltips, announcements and summaries read "$3.42M".
+    - "N series and Other": "Other" is not counted as a series.
+    - Copy puts tab-separated raw values on the clipboard (NUM-12).
+    - The active mark changes only the crosshair, the ring and the tooltip. The plot stays focused, and keeps the active mark in view.
+    - Each chart type has its own key map, and the arrow keys never scroll the page.
+    - A stacked bar is active as a whole.
+    - An axis takes the next larger step when it would have more than 6 ticks.
+    - Each type has its own summary pattern.
+    - Hit areas cover the whole mark and are at least the target size.
+    - The chart tooltip uses `--radius-control`.
+  - **Status labels (STATUS-01, §4.7).** The fix display's header is the status indicator, word for word: "Fixing · attempt 2 of 3", "Fixed · after 1 retry · 4.8 s", "Error · 3 attempts". Any longer explanation is the cause sentence below it. Where only the icon fits, the label is visually hidden text beside the hidden icon.
+  - **The outdated notice (§4.9, STEP-04).** It is defined once, in §4.9. The step list shows "Outdated · will rerun", and step detail shows the notice above each old output.
+  - **Toggles (§1.6.3, §4.10).** A toggle button that is on (`aria-pressed="true"`) stays `pressed`, with the selection look of COLOR-07. This applies to "Follow the run" and the pause control.
+  - **Agent status (§4.10).**
+    - The label changes with the crossfade of §4.0.1.
+    - The compact row's caption is defined per state, and it keeps the `needs-input` notification.
+  - **Report (§4.8).** Charts in the report, in S3 and in the exported file, are static SVG with their summary and data table. They have no tooltip, keys, Copy or More.
+  - **The page.**
+    - The chart samples follow all of the above.
+    - The fictional session's numbers agree across charts, and the fixed step is step 2 everywhere.
+    - The report's outline is a list, not a second navigation landmark.
+    - §5.6 lists the chart cases that have no sample.
+- **Reason:** The read-through found 40 places in §4.6 to the end where the page and the document disagreed. The largest group was chart behavior that the script computes when the page runs, so no file check could see it:
+  - a seventh tick;
+  - an unlabelled "Other" segment;
+  - a hover that picked the wrong bar;
+  - a plot that was replaced on every key press, so focus moved.
+
+  Elsewhere the document disagreed with itself:
+  - "Fixed by the agent after 1 retry" against the status indicator's "Fixed";
+  - `pressed` as a moment and as a held toggle;
+  - three wordings of the outdated notice.
+
+  Each fix follows the rule that the rest of the document already applied. Where the document was silent, as with stacked bars and heatmap keys, it now says what the page does.

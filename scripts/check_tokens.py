@@ -35,18 +35,27 @@ What it checks (DESIGN.md §3.1, §3.2.6, §3.2.8, §4, D-034, D-049):
 11. Preview (preview.html, §5). Its generated contrast block, every color
    token and every required pair with its ratio in each theme, matches what
    this script computes.
+12. Preview and cross-references (§6, checks a to g). scripts/check_preview.py,
+   which this script loads and runs: coverage, tokens only, self-contained,
+   structure, direction, motion, and the cross-references between DESIGN.md,
+   DECISIONS.md, CLAUDE.md and README.md.
 
 Usage:
-    python3 -I scripts/check_tokens.py          check, and print the tables
-    python3 -I scripts/check_tokens.py --write  also replace the generated
-                                                tables in DESIGN.md and the
-                                                contrast block in preview.html
+    python3 -I scripts/check_tokens.py              run every check, and print
+                                                    the generated tables
+    python3 -I scripts/check_tokens.py --write      also replace the generated
+                                                    tables in DESIGN.md and the
+                                                    contrast block in preview.html
+    python3 -I scripts/check_tokens.py --self-test  run checks a to g on copies
+                                                    broken on purpose, in memory,
+                                                    and confirm that each fails
 
-Exit status: 0 when every check passes, 1 when a check fails, 2 when the
-script's own self-test fails. Python standard library only.
+Exit status: 0 when every check passes, 1 when a check fails, 2 when a
+self-test fails. Python standard library only.
 """
 
 import html
+import importlib.util
 import itertools
 import math
 import re
@@ -435,11 +444,14 @@ def required_pairs():
         pairs += [(f"--color-code-{role}", bg, "text") for bg in CODE_SURFACES]
     pairs += [("--color-diff-added-fg", bg, "text") for bg in ("--color-diff-added-bg", "--color-surface-code")]
     pairs += [("--color-diff-removed-fg", bg, "text") for bg in ("--color-diff-removed-bg", "--color-surface-code")]
+    # Controls also sit on hover, selection and notice backgrounds (§4.1, §4.7, D-069).
     pairs += [("--color-border-default", bg, "non-text") for bg in (
-        "--color-surface-base", "--color-surface-subtle", "--color-surface-code", "--color-surface-raised")]
+        "--color-surface-base", "--color-surface-subtle", "--color-surface-code", "--color-surface-raised",
+        "--color-surface-hover", "--color-selection-bg") + tuple(f"--color-notice-{n}-bg" for n in NOTICES)]
     pairs += [("--color-accent-fill", bg, "non-text") for bg in (
         "--color-surface-base", "--color-surface-subtle", "--color-surface-raised")]
-    pairs += [("--color-focus-ring", bg, "non-text") for bg in TEXT_SURFACES]
+    pairs += [("--color-focus-ring", bg, "non-text") for bg in TEXT_SURFACES + tuple(
+        f"--color-notice-{n}-bg" for n in NOTICES) + CODE_SURFACES[1:]]
     pairs += [("--color-selection-indicator", bg, "non-text") for bg in (
         "--color-selection-bg", "--color-surface-subtle", "--color-surface-base")]
     pairs += [(c, "--color-surface-base", "non-text") for c in CATEGORICAL + ("--color-data-highlight",)]
@@ -647,7 +659,7 @@ def between(text, start, end):
 
 
 def state_lists(doc, failures):
-    """§1.6.1 to §1.6.3: names by kind, and the session states' example labels."""
+    """§1.6.1 to §1.6.3: names by kind, and the session states' labels."""
     lists, labels = {}, {}
     for kind, heading in (("session", "\n#### 1.6.1 "), ("step", "\n#### 1.6.2 "),
                           ("interaction", "\n#### 1.6.3 ")):
@@ -659,7 +671,7 @@ def state_lists(doc, failures):
                     name = unquote(row["state"])
                     names.append(name)
                     if kind == "session":
-                        labels[name] = row.get("example label (english)", "").strip().strip('"')
+                        labels[name] = row.get("label", row.get("example label (english)", "")).strip().strip('"')
         if not names:
             failures.append(f"DESIGN.md §1.6: no {kind} states found")
         lists[kind] = names
@@ -1241,8 +1253,44 @@ def generated_block(key, body):
     return f"<!-- generated:{key} -->\n{body}\n<!-- /generated:{key} -->"
 
 
+def load_preview_checks():
+    """scripts/check_preview.py, loaded by path (python3 -I leaves the script's folder off sys.path)."""
+    path = Path(__file__).resolve().with_name("check_preview.py")
+    spec = importlib.util.spec_from_file_location("check_preview", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def read_texts():
+    texts = {}
+    for name in ("DESIGN.md", "tokens.css", "preview.html", "DECISIONS.md", "CLAUDE.md", "README.md"):
+        path = ROOT / name
+        if path.exists():
+            texts[name] = path.read_text(encoding="utf-8")
+    return texts
+
+
+def run_self_test():
+    """The math, the rasterizer, and checks a to g on broken copies held in memory."""
+    problems = self_test() + raster_self_test()
+    print("Self-test: each check runs on a copy of a file broken on purpose, held in memory.")
+    cases, preview_problems = load_preview_checks().self_test(sys.modules[__name__], read_texts())
+    problems += preview_problems
+    if problems:
+        print(f"\n{len(problems)} self-test problem(s):")
+        for p in problems:
+            print("  -", p)
+        return 2
+    print(f"\nSelf-test passes: the math and the rasterizer reproduce known values, and "
+          f"each of the {cases} broken copies made its check fail.")
+    return 0
+
+
 def main(argv):
     write = "--write" in argv[1:]
+    if "--self-test" in argv[1:]:
+        return run_self_test()
     problems = self_test() + raster_self_test()
     if problems:
         print("Self-test failed; results would not be trustworthy:")
@@ -1292,8 +1340,20 @@ def main(argv):
     else:
         failures.append("preview.html is missing (§5)")
 
+    preview_counts = {}
+    if PREVIEW_PATH.exists():
+        texts = read_texts()
+        texts.update({"DESIGN.md": doc, "tokens.css": css})
+        if write:
+            texts["preview.html"] = PREVIEW_PATH.read_text(encoding="utf-8")
+        preview_failures, preview_counts = load_preview_checks().run(sys.modules[__name__], texts)
+        failures += preview_failures
+
     print(f"Tokens checked: {len(doc_tokens)}. Contrast pairs: {len(required_pairs())} per theme.")
     print("Section 4: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + ".")
+    if preview_counts:
+        print("Preview and cross-references (checks a to g): "
+              + ", ".join(f"{v} {k}" for k, v in preview_counts.items()) + ".")
     for theme in THEMES:
         r, pair = lowest[theme]
         print(f"Lowest required contrast, {theme}: {r:.2f}:1 ({pair})")

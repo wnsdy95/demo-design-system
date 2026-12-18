@@ -1,25 +1,25 @@
 # DESIGN.md — Data analysis agent design system
 
-Version 0.4 · Stage 4 of 5 (preview) · Last updated 2026-12-18
+Version 1.0 · Stage 5 of 5 (review) · Last updated 2026-12-18
 
 This is the design system for a web app in which an AI agent analyses a user's CSV or Excel file. It is written for two readers: people who design and review the product, and AI tools that build its screens. An AI tool should be able to build a screen from this document alone.
 
-Sections marked **TODO** are not written yet. They are undefined: do not fill them in (rule U4).
+Every section is complete. A section marked **TODO** in a later version is undefined until it is written: do not fill it in (rule U4).
 
 ## Document status
 
 | Section | Status | Written in |
 |---|---|---|
-| 0. How to use this document | Written | Stage 1 |
-| 1. Product context | Written | Stage 1 |
-| 2. Principles | Written | Stage 1 |
-| 3. Foundations (tokens) | Written; tokens that components need were added in stage 3 (D-045); stage 4 changed `--dash-series-other` and COLOR-06 (D-058, D-060) | Stages 2–4 |
-| 4. Components | Written; stage 4 redrew `icon-info` and changed three §4.6 rows and the focus row of §4.0.1 (D-057, D-059, D-060, D-062) | Stages 3–4 |
-| 5. Preview page | Written | Stage 4 |
-| 6. Verification | TODO | Stage 5 |
-| A. Glossary | Written | Stage 1 |
-| B. Screen checklist | Written; grows each stage | Stages 1–4 |
-| C. Open questions | Q1 to Q15 answered; Q14 and Q15 also stay open outside the first version or this repository; Q16 and Q17 open | Stages 1–4 |
+| 0. How to use this document | Complete | Stage 1 |
+| 1. Product context | Complete. Stage 5 made §1.3 and the step transitions exact (D-070, D-071) | Stages 1, 5 |
+| 2. Principles | Complete. Stage 5 aligned P3 and P5 with §4.0.1 and NUM-04 (D-070) | Stages 1, 5 |
+| 3. Foundations (tokens) | Complete. Stage 3 added the tokens components need (D-045); stage 4 changed `--dash-series-other` and COLOR-06 (D-058, D-060); stage 5 narrowed TYPE-07, darkened the light default border and made the number rules exact (D-066, D-069, D-070) | Stages 2–5 |
+| 4. Components | Complete. Stage 4 redrew `icon-info` and changed three §4.6 rows and the focus row of §4.0.1 (D-057, D-059, D-060, D-062); stage 5 gave the §4.0 Component IDs table its States and Variants columns, added the text-only rule to §4.10, and made every component agree with its samples (D-065, D-067, D-072, D-073) | Stages 3–5 |
+| 5. Preview page | Complete. Stage 5 added the §5.2 lists of numbers and page properties that the checks read (D-068), closed Q16 and Q17 in §5.6 (D-064, D-065), and described the page's groups, live parts and missing chart cases (D-073) | Stages 4–5 |
+| 6. Verification | Complete | Stage 5 |
+| A. Glossary | Complete | Stage 1 |
+| B. Screen checklist | Complete | Stages 1–5 |
+| C. Open questions | Complete: every question is answered; Q14 and Q15 name who owns what is left | Stages 1–5 |
 
 The decisions behind this document, with dates and reasons, are in [DECISIONS.md](DECISIONS.md).
 
@@ -49,7 +49,7 @@ The decisions behind this document, with dates and reasons, are in [DECISIONS.md
 - **Bad:** Adding `--resize-handle: #333;` to the product stylesheet. *Why:* a value with no role and no light/dark pair, which nobody will find in this document.
 
 **U4 — TODO means undefined.** A section marked TODO has no values yet. Do not fill it with defaults from a UI kit or from memory. Build what is defined and say which TODO blocks the rest.
-- **Good:** "§4.6 (chart card) is TODO, so I built the result table only. Charts are blocked on §4.6."
+- **Good:** If §4.6 (chart card) were marked TODO: "I built the result table only. Charts are blocked on §4.6."
 - **Bad:** Styling a chart card with a charting library's default theme. *Why:* the invented style becomes a decision nobody made.
 
 **U5 — Use the canonical states.** State names MUST come from §1.6. A component MUST implement every state its §4 entry lists, not only the default one.
@@ -61,7 +61,7 @@ The decisions behind this document, with dates and reasons, are in [DECISIONS.md
 - **Bad:** A chart drawn with a fixed white background and black axis text. *Why:* a bright block in a dark screen, and when the theme changes nothing in it follows.
 
 **U7 — Test with real content.** Test with long labels, long column names, full-size and negative numbers, codes and units, and data in more than one script.
-- **Good:** Test strings such as the header `Total revenue by region and sales channel, Q3 2024 (excluding returns and cancelled orders)`, the column name `customer_segment_final_v2_after_dedup`, the values `-1,234,567,890.12` and `0.000123`, the code `SKU-00042-B`, the unit header `Revenue (USD M)`, and a few right-to-left and emoji values in a text column.
+- **Good:** Test strings such as the header `Total revenue (USD) by region and sales channel, Q3 2024 (excluding returns and cancelled orders)`, the column name `customer_segment_final_v2_after_dedup`, the values `-1,234,567,890.12` and `0.000123`, the code `SKU-00042-B`, the unit header `Revenue (USD M)`, and a few right-to-left and emoji values in a text column.
 - **Bad:** Testing only with "Lorem ipsum" and `123`. *Why:* it hides the wrapping, truncation and alignment problems that real data causes.
 
 **U8 — When rules conflict.** Apply this order, then report the conflict: it is a bug in this document.
@@ -116,7 +116,7 @@ It is a working tool. People keep it open for a long time, watch progress and re
 | UI language | English only (D-018). | Copy is English; still no fixed-width text containers, since labels come from the user's data. |
 | Data language | Any script, including right-to-left scripts and emoji, in column names and values; codes and units are often Latin. Code is Python with English keywords; column names inside strings can be in any script. Text is typed in through an input method editor (IME) in many languages. | Font stacks fall back per character (§3.3); data keeps its own direction (TYPE-07); inputs respect IME composition (§4.2). |
 | Files | CSV (UTF-8, or a legacy regional encoding, which many older systems export) and Excel `.xlsx` with one or more sheets. Limits: 100 MB per file, 20 sheets, and 1,000,000 rows and 500 columns per sheet (D-037). | Upload shows the detected encoding and sheet and lets the user change them (§4.1). |
-| Assistive tech | Screen readers (VoiceOver, NVDA), browser zoom to 200%, OS reduced-motion and increased-contrast settings. | Every §1.6 state has a text name for screen readers; motion limits in P4. |
+| Assistive tech | Screen readers (VoiceOver, NVDA) and browser zoom to 200%. The product follows the OS reduced-motion setting. Increased-contrast and forced-colors modes are not designed for in the first version (Q18). | Every §1.6 state has a text name for screen readers; motion limits in P4 and MOTION-03. |
 | Report output | One self-contained HTML file, readable on screens from 360 CSS px wide and in grayscale print; PDF comes from the browser's print dialog. *(D-038, D-039)* | Charts and tables do not rely on color (P3); a print stylesheet (§4.8). |
 
 ### 1.4 Screens and regions
@@ -130,7 +130,7 @@ It is a working tool. People keep it open for a long time, watch progress and re
 
 Regions:
 
-- **App bar:** session name, file name, run controls (run, stop), theme switch, export.
+- **App bar:** session name, file name, run controls (run, stop), Theme menu, export (§4.0.3).
 - **Conversation:** the user's questions and the agent's messages (plan summary, questions to the user, final answer).
 - **Plan (step list):** the steps in order, each with number, title, state and duration. Selecting a step opens it in step detail.
 - **Step detail:** for the selected step: explanation, code cell, outputs (tables, charts, text) and the record of attempts and fixes.
@@ -158,8 +158,8 @@ Region sizes and breakpoints: §4.0.3.
 **F3 — Edit a middle step**
 1. The user opens step *k* and edits its instruction or its code, at any time, also during a run. If step *k* has not run yet, the edit takes effect when the run reaches it and nothing else reruns (D-047); the rest of this flow does not apply.
 2. Before anything runs, the UI says what will rerun: step *k* and steps *k*+1 to *n*. Steps 1 to *k*−1 keep their results.
-3. The user confirms.
-4. Step *k* moves to `pending`. Every later step that has a result moves to `stale`: its old result stays visible, marked outdated.
+3. The user confirms. A run in progress stops (D-047).
+4. Step *k* moves to `pending`. Every later step that has a result moves to `stale`: its old result stays visible, marked outdated. Later steps in `running`, `fixing`, `error` or `cancelled` move to `pending`.
 5. Step *k* runs, then the later steps run in order and replace their results.
 
 **F4 — Step-through review**
@@ -176,7 +176,7 @@ These names are the only state names in this system. Tokens (§3.2) and componen
 
 Shown in the agent status region and the app bar.
 
-| State | Meaning | Example label (English) |
+| State | Meaning | Label |
 |---|---|---|
 | `empty` | No file yet. | "Add a file to start" |
 | `reading-file` | The file is uploading or being read (encoding, sheets, column types). | "Reading file…" |
@@ -211,7 +211,9 @@ Transitions:
 | `running`, `fixing` | `error` | Attempts are used up, or the cause is outside the code. |
 | `running`, `fixing` | `cancelled` | The user stops the run. |
 | `done`, `fixed`, `error`, `cancelled`, `stale` | `pending` | The user edits this step (F3). |
+| `running`, `fixing` | `pending` | The user edits this step or an earlier one: the run stops, then the edited step and the steps after it rerun (F3, D-047). |
 | `done`, `fixed` | `stale` | An earlier step is edited (F3). |
+| `error`, `cancelled` | `pending` | An earlier step is edited (F3). |
 | `stale` | `running` | The rerun reaches the step. |
 | `error`, `cancelled` | `running` | The user retries the step. |
 
@@ -226,10 +228,10 @@ For controls: buttons, inputs, rows, tabs. They combine with the lifecycle state
 | `default` | At rest. | — |
 | `hover` | A pointer is over it. | Never the only way to reveal an action or information. |
 | `focus-visible` | It has keyboard focus. | Always visible; the indicator is ≥ 3:1 against adjacent colors (WCAG 1.4.11, 2.4.7). |
-| `pressed` | Being activated. | — |
-| `selected` | The current choice, such as the open step. | Shown by more than color (for example, a side bar or a weight change), plus `aria-selected` or `aria-current`. |
+| `pressed` | Being activated; a toggle button that is on (`aria-pressed="true"`) stays pressed, with the selection look of COLOR-07. | — |
+| `selected` | The current choice, such as the open step. | Shown by more than color: the selection background, the indicator bar on the leading edge, and `aria-selected` or `aria-current` (COLOR-07). |
 | `disabled` | Cannot be used now. | The reason MUST be shown as text: helper text, or a tooltip on a control that stays focusable. |
-| `read-only` | Visible but not editable, such as the code of a running step. | Looks different from `disabled`; text keeps full contrast. |
+| `read-only` | Visible but not editable in place, such as a step's code in the code cell until the user presses Edit (§4.4). | Looks different from `disabled`; text keeps full contrast. |
 
 #### 1.6.4 Component states
 
@@ -294,7 +296,7 @@ Each state has one name, one icon, one color role and one label, and they are th
 - A state change is announced to screen readers once, through a polite live region, not for every log line.
 
 **This does not mean**
-- Loud states. A state is an icon and its §1.6 label, not a full-row background color.
+- Loud states. A state is an icon and its label (§4.0.1), not a full-row background color.
 - More states. If something does not fit §1.6, it is a gap to report (U3), not a new state.
 
 - **Good:** Step rows show a check icon with "Done", a different icon with "Fixed" and a cross icon with "Error", each also in its status color, and all three can be told apart in grayscale.
@@ -328,7 +330,7 @@ Numbers follow one set of formatting rules, so values in a table column, on a ch
 *Why:* The product's output is numbers. Inconsistent precision, missing units or hidden rounding make people distrust a correct analysis, or trust a wrong one.
 
 **This means**
-- Numbers that are compared (table columns, axes, key figures) use tabular (fixed-width) figures and are right-aligned or aligned on the decimal point.
+- Numbers that are compared (table columns, axes, key figures) use tabular (fixed-width) figures and are right-aligned (NUM-04).
 - Within a column or axis, every value has the same precision, and the unit appears once, in the header or axis title.
 - Missing values (null, NaN, empty) use a distinct marker (§3.4). They are never shown as 0 or as an empty cell.
 - Rounding is visible: the displayed value is rounded to the column's precision, and the exact value is available (tooltip and copy).
@@ -355,7 +357,7 @@ Numbers follow one set of formatting rules, so values in a table column, on a ch
 
 This section defines every token. [tokens.css](tokens.css) mirrors it; when the two disagree, this section wins (D-006). `python3 -I scripts/check_tokens.py` (D-034) fails if any value differs, computes every contrast ratio and color-vision result quoted here, and fails if a generated table below is out of date.
 
-Sizes in px are CSS px at the browser's default root font size of 16 px. Type, spacing and control sizes are in `rem`, so they grow when a user raises their default font size; borders, radii, shadows and the minimum target size are in px.
+Sizes in px are CSS px at the browser's default root font size of 16 px. Type, spacing, control, layout and component sizes are in `rem`, so they grow when a user raises their default font size; the prose measure is in `ch` and the breakpoints in `em`. These are in px and do not grow: border and outline widths, radii, shadows, the minimum target size, the chart line, marker and gap sizes, the character's box, and the dash lists.
 
 Values that depend on a component were added in stage 3 with that component (D-045): layout and component sizes (§3.5), chart dashes (§3.2.6) and times (§3.9).
 
@@ -369,7 +371,7 @@ Values that depend on a component were added in stage 3 with that component (D-0
 | State and notice tokens | `--color-step-fixed`, `--color-session-needs-input`, `--color-notice-warning-bg` | Product code and components. Each one is an alias of a tone token. |
 | Tone tokens | `--color-tone-success-fg` | Only other tokens, inside `tokens.css` (TOKEN-01) |
 
-Stage 3 may add component tokens, but only as aliases of role tokens, never with new values.
+A value that a component needs is a role token like the others, with its own role and value in this section (D-045). Components take their colors from the role, state and notice tokens; there are no component color tokens.
 
 **Naming.** `--{category}-{group}-{role}[-{variant}]`, lowercase, words joined by hyphens. Categories: `color`, `font`, `type`, `space`, `size`, `radius`, `border-width`, `outline`, `shadow`, `z`, `motion`, `breakpoint`, `dash`, `time`. Examples: `--color-text-secondary`, `--type-body-size`, `--motion-duration-enter`.
 
@@ -421,7 +423,7 @@ Color has three jobs (P1): encoding data (§3.2.6), showing state (§3.2.5) and 
 | Token | Light | Dark | Role |
 |---|---|---|---|
 | `--color-text-primary` | `#1B1F24` | `#E6E9ED` | Body text, headings, table values, default code text, notice body text. |
-| `--color-text-secondary` | `#57606A` | `#A3ABB5` | Metadata, captions, axis and tick labels, placeholders, units, missing-value markers (NUM-11). Also the neutral state color, through `--color-tone-neutral-fg`. |
+| `--color-text-secondary` | `#57606A` | `#A3ABB5` | Metadata, captions, chart tick labels (axis titles and legend text are primary, §4.6), placeholders, units, missing-value markers (NUM-11). Also the neutral state color, through `--color-tone-neutral-fg`. |
 | `--color-text-disabled` | `#9BA2AA` | `#5F6670` | Labels of disabled controls only. Exempt from contrast requirements (WCAG 1.4.3); never used for readable text. |
 | `--color-text-on-accent` | `#FFFFFF` | `#121519` | Text and icons on an accent fill: the primary button, checked checkboxes. |
 
@@ -435,10 +437,10 @@ Icons have no tokens of their own. An icon takes `currentColor`, the color of th
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
-| `--color-border-subtle` | `#E2E5E9` | `#2B3038` | Dividers between regions and rows, table cell lines, chart gridlines, outlines of cards and raised surfaces. Decorative: no contrast requirement. |
-| `--color-border-default` | `#858D97` | `#727A85` | Boundaries that identify a control: inputs, checkboxes, radio buttons, secondary buttons. Chart axis lines. At least 3:1. |
+| `--color-border-subtle` | `#E2E5E9` | `#2B3038` | Dividers between regions and rows, table cell lines, chart gridlines, outlines of cards and raised surfaces, progress-bar tracks. Decorative: no contrast requirement. |
+| `--color-border-default` | `#808892` | `#727A85` | Boundaries that identify a control: inputs, checkboxes, secondary buttons. Chart axis lines. At least 3:1. |
 
-**COLOR-03 — A border that identifies a control uses the default border.** Inputs, checkboxes, radio buttons, secondary buttons and chart axis lines MUST use `--color-border-default`. Dividers, table lines, gridlines and card outlines MUST use `--color-border-subtle`.
+**COLOR-03 — A border that identifies a control uses the default border.** Inputs, checkboxes, secondary buttons and chart axis lines MUST use `--color-border-default`. Dividers, table lines, gridlines and card outlines MUST use `--color-border-subtle`.
 - **Good:** A text input outlined in `--color-border-default` on `--color-surface-base`.
 - **Bad:** A text input outlined in `--color-border-subtle`. *Why:* 1.26:1 against white; people with low vision cannot find the field (WCAG 1.4.11).
 
@@ -448,7 +450,7 @@ The accent is indigo (D-024). No status color is indigo, so the accent always me
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
-| `--color-accent-fill` | `#4A44D4` | `#8F90FA` | Background of the primary button and of checked checkboxes, radio buttons and switches. |
+| `--color-accent-fill` | `#4A44D4` | `#8F90FA` | Background of the primary button and of checked checkboxes. The upload area's border in `drag-over` (§4.1). |
 | `--color-accent-fill-hover` | `#3E38BA` | `#A3A4FF` | The same controls on hover. |
 | `--color-accent-fill-pressed` | `#342FA0` | `#B4B5FF` | The same controls while pressed. |
 | `--color-accent-text` | `#4640CC` | `#A7A9FF` | Links (always underlined), text buttons, icons of accent actions. |
@@ -456,7 +458,7 @@ The accent is indigo (D-024). No status color is indigo, so the accent always me
 | `--color-selection-indicator` | `#4A44D4` | `#8F90FA` | The bar of `--border-width-indicator` beside the selected item. |
 | `--color-focus-ring` | `#4A44D4` | `#A7A9FF` | The keyboard focus outline. |
 
-**COLOR-04 — The accent marks what you can act on.** Accent tokens MUST be used only for the primary action, checked controls, selection, focus and links. A region (§1.4) MUST NOT contain more than one accent-filled button.
+**COLOR-04 — The accent marks what you can act on.** Accent tokens MUST be used only for the primary action, checked controls, selection, focus, links and the upload area's drag-over border (§4.1). A region (§1.4) MUST NOT contain more than one accent-filled button.
 - **Good:** The export dialog has one filled "Export" button and an outlined "Cancel" button.
 - **Bad:** Accent-colored section headings in the report. *Why:* the accent then appears on things that do nothing, and the real actions stop standing out (P1).
 
@@ -469,7 +471,7 @@ The accent is indigo (D-024). No status color is indigo, so the accent always me
 - **Bad:** `:focus { outline: none; }` with a background change only. *Why:* the hover background is only 1.07:1 against the step list's surface; keyboard users lose their place (WCAG 2.4.7).
 
 **COLOR-07 — Selection shows by more than color.** A selected item MUST have `--color-selection-bg`, the `--color-selection-indicator` bar on its leading edge (in a horizontal tab list, along the edge next to the tab panel, D-050), and `aria-selected="true"` or `aria-current`.
-- **Good:** The open step: tinted background, indigo bar on the left, `aria-current="step"`.
+- **Good:** The open step: tinted background, indigo bar on the leading edge, `aria-current="step"`.
 - **Bad:** The open step shown only by the tinted background. *Why:* the tint is only 1.08:1 against the step list's surface in the light theme; in grayscale or for low-vision users nothing looks selected.
 
 #### 3.2.5 Status
@@ -546,8 +548,8 @@ State icons, labels and accessible names: the status indicator, §4.0.1.
 - **Good:** A fall shows as "−4.2" in a "Change (%)" column, in `--color-text-primary`.
 - **Bad:** Negative values in `--color-step-error` red. *Why:* red means "a step failed"; a falling number is not an error, and readers go looking for a problem that does not exist.
 
-**COLOR-10 — A notice has a tone, an icon and its level in words.** A notice MUST use `--color-notice-{level}-bg` for its background, `--color-notice-{level}-fg` for its icon and title, and `--color-text-primary` for its body. Its title or its icon's accessible name MUST say the level ("Warning", "Error").
-- **Good:** A warning notice: warning icon named "Warning", title "12 rows have no date" in `--color-notice-warning-fg`, body in `--color-text-primary`.
+**COLOR-10 — A notice has a tone, an icon and its level in words.** A notice MUST use `--color-notice-{level}-bg` for its background, `--color-notice-{level}-fg` for its icon and title, and `--color-text-primary` for its body. Its title MUST say the level ("Warning", "Error"), in visible words or as visually hidden text at its start ("Warning: "). The icon stays hidden from screen readers, like every icon (§4.0.2).
+- **Good:** A warning notice: the warning icon, then the title "12 rows have no date" in `--color-notice-warning-fg`, which screen readers hear as "Warning: 12 rows have no date"; body in `--color-text-primary`.
 - **Bad:** A pale yellow box with body text and no icon. *Why:* the level is carried by color alone (WCAG 1.4.1).
 
 #### 3.2.6 Data
@@ -559,7 +561,8 @@ Charts are drawn in the browser from data, with the active theme's tokens (D-017
 | Plot and card background | `--color-surface-base` |
 | Gridlines | `--color-border-subtle` |
 | Axis lines | `--color-border-default` |
-| Tick labels, axis titles, legend text, direct labels, values | `--color-text-secondary` (ticks) and `--color-text-primary` (labels and values), caption or body type |
+| Tick labels | `--color-text-secondary`, caption type, tabular figures |
+| Axis titles, legend text, direct labels, tooltip values | `--color-text-primary`, caption type (COLOR-13) |
 | Tooltip | `--color-surface-raised` with `--shadow-overlay` |
 
 Marker shapes, mark sizes and the legend layout: §4.6. Chart marks sit only on `--color-surface-base`; series swatches also appear in tooltips on `--color-surface-raised`, and both pairs are checked (§3.2.8, D-044).
@@ -727,9 +730,9 @@ What is required (D-026):
 - **Exempt:** disabled text (WCAG 1.4.3). It is listed for information only.
 - **Not required:** decorative borders (dividers, gridlines), the scrim, shadows, and sequential or diverging steps against the background (their values are in labels or tooltips, COLOR-16).
 
-Ratios use the WCAG 2.x relative-luminance formula, computed by `scripts/check_tokens.py`, and are truncated to two decimals: 4.499 is written 4.49 and fails (D-009). Tone colors are checked on every surface where text can sit (base, subtle, code, raised, hover, pressed, selection), so every state color passes on all of them. Since stage 3, data colors are also checked on `--color-surface-raised` (tooltip swatches, §4.6), and `--color-accent-fill` on `--color-selection-bg` (the upload area while a file is dragged over it, §4.1).
+Ratios use the WCAG 2.x relative-luminance formula, computed by `scripts/check_tokens.py`, and are truncated to two decimals: 4.499 is written 4.49 and fails (D-009). Tone colors are checked on every surface where text can sit (base, subtle, code, raised, hover, pressed, selection), so every state color passes on all of them. Since stage 3, data colors are also checked on `--color-surface-raised` (tooltip swatches, §4.6), and `--color-accent-fill` on `--color-selection-bg` (the upload area while a file is dragged over it, §4.1). Since stage 5, `--color-border-default` is also checked on the hover, selection and notice backgrounds, where controls sit (the actions of an error notice, §4.7, and the encoding select in an upload error, §4.1), and the focus ring on the notice and diff backgrounds (D-069).
 
-One pair is known to fail and is avoided by a rule instead: `--color-border-default` on `--color-surface-hover` is 2.91:1 in the light theme, so a control with a visible boundary never sits on a hover or pressed background (CONTROL-03).
+One pair is known to fail and is avoided by a rule instead: `--color-border-default` on `--color-surface-pressed` is 2.89:1 in the light theme and 2.85:1 in the dark theme, so a control with a visible boundary never sits on a pressed background, nor on a hover background that turns pressed when clicked (CONTROL-03).
 
 <!-- generated:contrast -->
 | Foreground | Background | Required | Light | Dark |
@@ -827,10 +830,16 @@ One pair is known to fail and is avoided by a rule instead: `--color-border-defa
 | `--color-diff-added-fg` | `--color-surface-code` | 4.5:1 (text) | 5.63:1 | 7.82:1 |
 | `--color-diff-removed-fg` | `--color-diff-removed-bg` | 4.5:1 (text) | 5.53:1 | 7.10:1 |
 | `--color-diff-removed-fg` | `--color-surface-code` | 4.5:1 (text) | 6.01:1 | 7.09:1 |
-| `--color-border-default` | `--color-surface-base` | 3:1 (non-text) | 3.35:1 | 4.21:1 |
-| `--color-border-default` | `--color-surface-subtle` | 3:1 (non-text) | 3.13:1 | 3.94:1 |
-| `--color-border-default` | `--color-surface-code` | 3:1 (non-text) | 3.07:1 | 3.73:1 |
-| `--color-border-default` | `--color-surface-raised` | 3:1 (non-text) | 3.35:1 | 3.46:1 |
+| `--color-border-default` | `--color-surface-base` | 3:1 (non-text) | 3.58:1 | 4.21:1 |
+| `--color-border-default` | `--color-surface-subtle` | 3:1 (non-text) | 3.34:1 | 3.94:1 |
+| `--color-border-default` | `--color-surface-code` | 3:1 (non-text) | 3.28:1 | 3.73:1 |
+| `--color-border-default` | `--color-surface-raised` | 3:1 (non-text) | 3.58:1 | 3.46:1 |
+| `--color-border-default` | `--color-surface-hover` | 3:1 (non-text) | 3.11:1 | 3.24:1 |
+| `--color-border-default` | `--color-selection-bg` | 3:1 (non-text) | 3.09:1 | 3.22:1 |
+| `--color-border-default` | `--color-notice-info-bg` | 3:1 (non-text) | 3.15:1 | 3.60:1 |
+| `--color-border-default` | `--color-notice-success-bg` | 3:1 (non-text) | 3.17:1 | 3.51:1 |
+| `--color-border-default` | `--color-notice-warning-bg` | 3:1 (non-text) | 3.23:1 | 3.55:1 |
+| `--color-border-default` | `--color-notice-error-bg` | 3:1 (non-text) | 3.11:1 | 3.71:1 |
 | `--color-accent-fill` | `--color-surface-base` | 3:1 (non-text) | 6.84:1 | 6.57:1 |
 | `--color-accent-fill` | `--color-surface-subtle` | 3:1 (non-text) | 6.38:1 | 6.14:1 |
 | `--color-accent-fill` | `--color-surface-raised` | 3:1 (non-text) | 6.84:1 | 5.39:1 |
@@ -841,6 +850,12 @@ One pair is known to fail and is avoided by a rule instead: `--color-border-defa
 | `--color-focus-ring` | `--color-surface-hover` | 3:1 (non-text) | 5.94:1 | 6.54:1 |
 | `--color-focus-ring` | `--color-surface-pressed` | 3:1 (non-text) | 5.51:1 | 5.75:1 |
 | `--color-focus-ring` | `--color-selection-bg` | 3:1 (non-text) | 5.90:1 | 6.50:1 |
+| `--color-focus-ring` | `--color-notice-info-bg` | 3:1 (non-text) | 6.02:1 | 7.26:1 |
+| `--color-focus-ring` | `--color-notice-success-bg` | 3:1 (non-text) | 6.05:1 | 7.09:1 |
+| `--color-focus-ring` | `--color-notice-warning-bg` | 3:1 (non-text) | 6.16:1 | 7.17:1 |
+| `--color-focus-ring` | `--color-notice-error-bg` | 3:1 (non-text) | 5.93:1 | 7.49:1 |
+| `--color-focus-ring` | `--color-diff-added-bg` | 3:1 (non-text) | 5.94:1 | 7.14:1 |
+| `--color-focus-ring` | `--color-diff-removed-bg` | 3:1 (non-text) | 5.75:1 | 7.54:1 |
 | `--color-selection-indicator` | `--color-selection-bg` | 3:1 (non-text) | 5.90:1 | 5.01:1 |
 | `--color-selection-indicator` | `--color-surface-subtle` | 3:1 (non-text) | 6.38:1 | 6.14:1 |
 | `--color-selection-indicator` | `--color-surface-base` | 3:1 (non-text) | 6.84:1 | 6.57:1 |
@@ -866,7 +881,7 @@ One pair is known to fail and is avoided by a rule instead: `--color-border-defa
 | `--color-text-disabled` | `--color-surface-base` | none (disabled) | 2.57:1 | 3.15:1 |
 | `--color-text-disabled` | `--color-surface-subtle` | none (disabled) | 2.40:1 | 2.95:1 |
 
-Lowest required ratio, light theme: 3.07:1 (`--color-border-default` on `--color-surface-code`).
+Lowest required ratio, light theme: 3.09:1 (`--color-border-default` on `--color-selection-bg`).
 Lowest required ratio, dark theme: 3.15:1 (`--color-data-other` on `--color-surface-raised`).
 <!-- /generated:contrast -->
 
@@ -948,7 +963,7 @@ Platform fonts are named instead of `system-ui` so that Latin text and figures c
 - **Good:** A traceback in `--font-family-mono` at the code role.
 - **Bad:** `@import` of a hosted web font. *Why:* an external request (D-005), and a font that may not cover the scripts in the user's data.
 
-**TYPE-02 — Use a type role whole.** Text MUST take its size, line height and weight from the same role.
+**TYPE-02 — Use a type role whole.** Text MUST take its size, line height and weight from the same role. Inline code inside other text is the one exception: it takes `--font-family-mono` and `--type-code-size`, and keeps the line height of the text around it, so the lines stay evenly spaced.
 - **Good:** A chart card title uses `--type-section-size`, `--type-section-line-height` and `--type-section-weight`.
 - **Bad:** A heading size with the body line height. *Why:* when the title wraps, its lines overlap.
 
@@ -968,18 +983,18 @@ Platform fonts are named instead of `system-ui` so that Latin text and figures c
 
 | Kind | Rule |
 |---|---|
-| Buttons, menu items, tabs | One line, never truncated. Copy keeps them short (§4, stage 3). |
+| Buttons, menu items, tabs | One line, never truncated. Copy keeps them short (§4). |
 | Step titles, chart titles, column headers | Wrap to at most 2 lines, then truncate at the end with "…". The full text is in a tooltip and the accessible name. |
 | Text values in tables | One line, truncated at the end with "…" at the column's maximum width. The full value appears on hover and keyboard focus, and in copy. |
 | File names and identifiers | Truncated in the middle, keeping the start and the extension: `quarterly_rev…_v2.csv`. |
 | Long unbroken strings in prose (identifiers, URLs) | `overflow-wrap: anywhere`, so they wrap instead of overflowing. |
 | Numbers | Never truncated. The column widens, or the table scrolls sideways (P5). |
 
-- **Good:** The header "Total revenue by region and sales channel, Q3 2024 (excluding returns and cancelled orders)" wraps to two lines and ends in "…"; hovering shows the full text.
+- **Good:** The header "Total revenue (USD) by region and sales channel, Q3 2024 (excluding returns and cancelled orders)" wraps to two lines and ends in "…"; hovering shows the full text. The unit comes early, so truncation never hides it (NUM-07).
 - **Bad:** "1,234,5…" in a narrow numeric column. *Why:* a truncated number reads as a different number.
 
-**TYPE-07 — Data keeps its own direction.** Data values and column names MUST be set with `dir="auto"`, so right-to-left text displays in the right order. UI copy is English, left to right.
-- **Good:** A customer name in a right-to-left script reads correctly in an English table.
+**TYPE-07 — Data keeps its own direction.** Column names and data values that are text, such as names, categories and identifiers (NUM-02), MUST be set with `dir="auto"` on their cell or on an element inside it, so right-to-left text displays in the right order. A numeric column's header takes it on an element inside the cell, so the header stays right-aligned (NUM-04). SVG ignores `dir`, so chart text with `dir="auto"` also takes `unicode-bidi: plaintext`. Numbers formatted by §3.4 keep the UI's direction and MUST NOT take `dir="auto"`, so their alignment and minus sign never move (NUM-05). UI copy is English, left to right (D-066).
+- **Good:** A customer name in a right-to-left script reads correctly in an English table, and the revenue beside it stays right-aligned with its minus sign in front.
 - **Bad:** `direction: ltr` forced on every cell. *Why:* right-to-left names and their punctuation display out of order.
 
 **TYPE-08 — No letter spacing, no capitals by style.** Text MUST NOT set `letter-spacing` or `text-transform: uppercase`.
@@ -1000,7 +1015,7 @@ The UI formats numbers in English (en-US) whatever locale the data came from (D-
 | Percentage-point change | 1 decimal, with sign | `+1.2` under "Change (pp)" | `+1.2 pp` |
 | Correlation, ratio | 2 decimals | `0.82` | `r = 0.82` |
 | p-value | 3 decimals; below 0.001 written `< 0.001` | `0.042` | `p < 0.001` |
-| Duration | By NUM-10 | `2.1 s` | `2.1 s` |
+| Duration | By NUM-10 | `2.1` under "Duration (s)" | `2.1 s` |
 | Date and time | By NUM-09 | `2024-03-07` | `Mar 7, 2024` |
 
 **NUM-01 — English separators.** Numbers MUST use "." as the decimal point and "," between thousands for 4 or more integer digits, whatever the source file used.
@@ -1015,7 +1030,7 @@ The UI formats numbers in English (en-US) whatever locale the data came from (D-
 - **Good:** Median 12.345, so 1 decimal: `12.3`, `4.0`, `118.6`. Median 0.0456, so 4 decimals: `0.0456`.
 - **Bad:** `12.345`, `4`, `118.62` in one column. *Why:* mixed decimals break the alignment and suggest the values were measured to different accuracy.
 
-**NUM-04 — Right-align numbers.** Numeric columns and their headers MUST be right-aligned, with tabular figures (TYPE-03). Text columns are aligned to the start.
+**NUM-04 — Right-align numbers.** Numeric columns and their headers MUST be right-aligned, with tabular figures (TYPE-03). Date and time columns are aligned like numbers: right-aligned, in tabular figures. Text columns, booleans and identifiers (NUM-02) are text and are aligned to the start.
 - **Good:** A "Revenue (USD)" column whose decimal points line up.
 - **Bad:** Numbers centered in their cells. *Why:* digits of the same place value no longer line up, so 1,234.5 and 98.7 look the same size.
 
@@ -1027,7 +1042,7 @@ The UI formats numbers in English (en-US) whatever locale the data came from (D-
 - **Good:** `+4.2`, `−0.8`, `0.0`.
 - **Bad:** `4.2` and `-0.8`. *Why:* without "+", a rise reads like a level, not a change.
 
-**NUM-07 — Units in the header.** A column header or axis title MUST name the unit once: "Revenue (USD)", "Duration (ms)", "Share (%)", "Revenue (USD M)". Cells and ticks show bare numbers. Key figures and prose carry the unit with the value, with a space before word units ("820 ms", "1.2 pp") and none before "%", K, M, B or after a currency symbol ("12.3%", "$12.4M").
+**NUM-07 — Units in the header.** A column header or axis title MUST name the unit once: "Revenue (USD)", "Duration (s)", "Share (%)", "Revenue (USD M)". Cells and ticks show bare numbers. Key figures and prose carry the unit with the value, with a space before word units ("2.1 s", "1.2 pp") and none before "%", K, M, B or after a currency symbol ("12.3%", "$12.4M").
 - **Good:** Header "Weight (kg)", cells `12.5`, `8.0`.
 - **Bad:** Cells `12.5 kg`, `8 kg` under the header "Weight". *Why:* the repeated unit makes every cell wider and the numbers harder to compare.
 
@@ -1035,7 +1050,7 @@ The UI formats numbers in English (en-US) whatever locale the data came from (D-
 - Suffixes: K = 10³, M = 10⁶, B = 10⁹. There is no T: values of 1,000B and above are written with separators, `1,250B`.
 - **Tables** show full values by default. A table either shows every number in full or scales every column whose largest absolute value is 1,000,000 or more. A scaled column uses the largest suffix that keeps its largest value at 1 or more, names it in the header ("Revenue (USD M)"), and keeps NUM-03 precision.
 - **Charts:** an axis whose largest absolute tick is 10,000 or more uses one suffix for every tick, the largest that keeps the largest tick at 1 or more, with the fewest decimals that make every tick label different. Zero is written `0`. Data labels on that chart use the same suffix.
-- **Key figures and prose:** values of 10,000 or more use a suffix with 3 significant digits (`$12.4M`, `1.23B`, `45.6K`); smaller values are written in full (`9,876`).
+- **Key figures and prose:** values of 10,000 or more use a suffix with up to 3 significant digits, and trailing zeros after the decimal point are dropped (`$12.4M`, `−$1.2M`, `1.23B`, `45.6K`); smaller values are written in full (`9,876`). An exact count that a provenance line or a sentence states as a count is written in full, because the exact number is the point: "12,480 rows", "12,466 of 12,480 orders have a date".
 - **Good:** Axis ticks `0`, `0.5M`, `1.0M`, `1.5M`.
 - **Bad:** Axis ticks `500K`, `1M`, `1.5M`, or `1,500,000` in one column next to `2M` in another. *Why:* when the suffix or precision changes, readers compare digits instead of magnitudes.
 
@@ -1043,7 +1058,7 @@ The UI formats numbers in English (en-US) whatever locale the data came from (D-
 - **Good:** A date column `2024-03-07`, `2024-03-08`.
 - **Bad:** `03/07/2024`. *Why:* read as March 7 in some countries and July 3 in others.
 
-**NUM-10 — Durations.** A finished duration MUST be written: under 0.1 s as `< 0.1 s`; under 10 s with one decimal, `2.1 s`; 10–59 s in whole seconds, `12 s`; from 1 minute as `m:ss`, `1:04`; from 1 hour as `h:mm:ss`, `1:04:09`. A live elapsed timer is always `m:ss` or `h:mm:ss` in tabular figures and updates once per second.
+**NUM-10 — Durations.** A finished duration MUST be written: under 0.1 s as `< 0.1 s`; under 10 s with one decimal, `2.1 s`; 10–59 s in whole seconds, `12 s`; from 1 minute as `m:ss`, `1:04`; from 1 hour as `h:mm:ss`, `1:04:09`. A live elapsed timer is always `m:ss` or `h:mm:ss` in tabular figures and updates once per second. While motion is paused (AGENT-02, D-043), a live timer shows whole minutes, rounded up so it never reads `0 min` (`0:12` is `1 min`, `1:04` is `2 min`), and updates once a minute.
 - **Good:** "Done · 2.1 s"; "Running · 0:12".
 - **Bad:** "Done · 2134 ms", "Running · 12.000 s". *Why:* milliseconds and spurious decimals make durations hard to compare at a glance.
 
@@ -1056,8 +1071,10 @@ The UI formats numbers in English (en-US) whatever locale the data came from (D-
 | +infinity, −infinity | `∞`, `−∞` | "infinity", "minus infinity" |
 | An empty string in a text column | `(empty)` | "empty text" |
 
-- **Good:** A revenue column `1,234.5`, `—`, `987.0`.
-- **Bad:** The same column `1,234.5`, ` `, `987.0`, or with `0` in place of the missing value. *Why:* a blank looks like a rendering failure, and 0 is a value the data does not contain.
+The glyph is hidden from screen readers (`aria-hidden="true"`), and the accessible name is visually hidden text beside it, because `aria-label` does not name a plain element such as a `<span>`.
+
+- **Good:** A "Revenue (USD)" column `1,234.50`, `—`, `987.00`.
+- **Bad:** The same column `1,234.50`, ` `, `987.00`, or with `0` in place of the missing value. *Why:* a blank looks like a rendering failure, and 0 is a value the data does not contain.
 
 **NUM-12 — Rounding never loses the value.** Displayed values MUST be rounded half away from zero (`Intl.NumberFormat`'s default). The exact value MUST appear in the tooltip and be what copy puts on the clipboard: unformatted, ASCII minus, no separators.
 - **Good:** Cell `12.3`, tooltip `12.3456`, copy `12.3456`.
@@ -1123,7 +1140,7 @@ Row heights and component padding come from type and space tokens in each §4 en
 - **Bad:** A 16 × 16 px close icon as the whole target. *Why:* it fails WCAG 2.5.8 and is easy to miss with a trackpad.
 
 **SPACE-04 — One density.** Components MUST NOT define compact or comfortable variants.
-- **Good:** Every table uses the same row height (stage 3).
+- **Good:** Every table uses the same row height, from the cell padding and body type of §4.5.
 - **Bad:** A "compact" result table with its own smaller padding. *Why:* two densities double the states to design and test (D-021).
 
 ### 3.6 Radius and borders
@@ -1131,9 +1148,9 @@ Row heights and component padding come from type and space tokens in each §4 en
 | Token | Value | Role |
 |---|---|---|
 | `--radius-inline` | `4px` | Inline code, tags, small badges. |
-| `--radius-control` | `6px` | Buttons, inputs, selects, menu items. |
+| `--radius-control` | `6px` | Buttons, inputs, selects, menu items, tooltips. |
 | `--radius-container` | `8px` | Cards, code cells, chart cards, the outer edge of tables, notices, menus, popovers, toasts, dialogs. |
-| `--radius-round` | `9999px` | Circles and pills: status dots, switches, the ends of progress bars. |
+| `--radius-round` | `9999px` | Pills and round ends: suggested questions (§4.2), the ends of progress bars. |
 | `--border-width-default` | `1px` | Every border and divider. |
 | `--border-width-indicator` | `3px` | The selection bar (COLOR-07) and the leading edge of notices. |
 | `--outline-width-focus` | `2px` | Focus outline width (COLOR-06). |
@@ -1185,7 +1202,7 @@ Motion has three jobs only: showing a state change, keeping spatial continuity, 
 
 | Token | Value | Reduced motion | Role |
 |---|---|---|---|
-| `--motion-duration-feedback` | `100ms` | `0ms` | Hover and pressed color changes. |
+| `--motion-duration-feedback` | `100ms` | `0ms` | Hover, pressed and selected color changes. |
 | `--motion-duration-state` | `200ms` | `0ms` | A state change of an icon, label or color; a progress bar moving to a new value. |
 | `--motion-duration-expand` | `200ms` | `0ms` | Expanding and collapsing a section the user opened (code, logs, details). |
 | `--motion-duration-enter` | `200ms` | `0ms` | A menu, popover, toast or dialog appearing. |
@@ -1200,7 +1217,7 @@ What may animate:
 
 | Change | Properties | Duration | Easing |
 |---|---|---|---|
-| Hover, pressed | `background-color`, `color`, `border-color` | feedback | standard |
+| Hover, pressed, selected | `background-color`, `color`, `border-color` | feedback | standard |
 | Step or session state change | `color`; `opacity` crossfade of icon and label | state | standard |
 | Progress value | `transform: scaleX()` of the bar fill | state | standard |
 | Expand, collapse (user action only) | `grid-template-rows` from `0fr` to `1fr`, `opacity` | expand | standard |
@@ -1256,7 +1273,7 @@ Limits:
 | Blends | `--motion-duration-character-blend` with `--motion-easing-standard`. A new state interrupts the current clip. |
 | Frame rate | At most `--motion-character-fps-max`. Rendering stops while paused, while the tab is hidden and under reduced motion. |
 | Pause | The pause control (MOTION-05) holds the still pose of the current state. |
-| Static fallback | One still image per session state (8 images), shown under reduced motion, while paused, while the model loads, and where WebGL is not available. |
+| Static fallback | One still image per session state (8 images), shown under reduced motion, while paused, while the model loads, and where WebGL is not available. Until the still images exist, the product shows the text alone (§4.10, D-065). |
 | Text | The session label (§1.6.1) is always visible next to the character. The character is decorative: `aria-hidden="true"`. |
 | Sound and flashing | No sound. No change in brightness more than 3 times per second (WCAG 2.3.1). |
 
@@ -1293,7 +1310,7 @@ How long things wait or stay. These are not motion: reduced motion does not chan
 |---|---|---|
 | `--time-tooltip-delay` | `500ms` | Pointer rest time before a tooltip opens. Keyboard focus opens it at once. |
 | `--time-toast` | `6000ms` | How long a toast stays open, counted only while it is neither hovered nor focused (NOTIFY-02). |
-| `--time-confirmation` | `2000ms` | How long an inline confirmation replaces a control's label, such as "Copied" on a copy button. |
+| `--time-confirmation` | `2000ms` | How long an inline confirmation replaces a control's icon and label, such as `icon-check` and "Copied" on a copy button. |
 
 **TIME-01 — Nothing that must be read disappears on a timer.** Only content that is also available elsewhere MAY close itself, and its timer MUST stop while it is hovered or focused.
 - **Good:** A "Report exported" toast closes after `--time-toast`; the browser's download list shows the same file.
@@ -1322,20 +1339,22 @@ Each component entry follows the template in §4.0. It uses only tokens from §3
 
 **Component IDs.** Each component has an ID. The preview (§5) marks every rendered state with `data-component` set to the ID and `data-state` set to the state's name, and each variant with `data-variant` (D-056, D-061).
 
-| § | Component | ID |
-|---|---|---|
-| 4.0.1 | Status indicator | `status-indicator` |
-| 4.0.4 | Controls (interaction states) | `control` |
-| 4.1 | File upload | `file-upload` |
-| 4.2 | Question input | `question-input` |
-| 4.3 | Analysis step list | `step-list` |
-| 4.4 | Code cell | `code-cell` |
-| 4.5 | Result table | `result-table` |
-| 4.6 | Chart card | `chart-card` |
-| 4.7 | Error and fix display | `fix-display` |
-| 4.8 | Export dialog and report | `export-dialog` |
-| 4.9 | Notifications | `notification` |
-| 4.10 | Agent presence | `agent-status` |
+| § | Component | ID | States | Variants |
+|---|---|---|---|---|
+| 4.0.1 | Status indicator | `status-indicator` | §1.6.1, §1.6.2 | `notice-info`, `notice-success`, `notice-warning`, `notice-error` |
+| 4.0.4 | Controls (interaction states) | `control` | §1.6.3 | `button`, `field`, `checkbox`, `tabs`, `tooltip`, `menu`, `dialog` |
+| 4.1 | File upload | `file-upload` | States table | — |
+| 4.2 | Question input | `question-input` | States table | `start`, `conversation` |
+| 4.3 | Analysis step list | `step-list` | States table | — |
+| 4.4 | Code cell | `code-cell` | States table | — |
+| 4.5 | Result table | `result-table` | States table | `preview`, `full`, `report` |
+| 4.6 | Chart card | `chart-card` | States table | `bar`, `grouped-bar`, `stacked-bar`, `line`, `scatter`, `histogram`, `heatmap` |
+| 4.7 | Error and fix display | `fix-display` | States table | — |
+| 4.8 | Export dialog and report | `export-dialog` | States table | `dialog`, `report`; not in the preview: `exported`, `printed` |
+| 4.9 | Notifications | `notification` | States table | `info`, `success`, `warning`, `error`, `toast` |
+| 4.10 | Agent presence | `agent-status` | States table | `character`, `compact` |
+
+The States column names the states a component's samples must cover: lists from §1.6, or the component's own States table. The Variants column gives each variant's ID for `data-variant`, as its Variants part names it; a variant after "not in the preview" is not drawn on the sample sheet (§5.6). A difference that is a state, such as the code cell's editor, is a state, not a variant (D-067). `scripts/check_tokens.py` checks the preview against this table (§6).
 
 #### 4.0.1 Status indicator
 
@@ -1378,7 +1397,7 @@ Every lifecycle state, with its icon, label, color token, tone (§3.2.5) and the
 | `warning` | notice | `icon-needs-input` | Warning | — | `--color-notice-warning-fg` | warning | "Warning" |
 | `error` | notice | `icon-error` | Error | — | `--color-notice-error-fg` | danger | "Error" |
 
-Notice rows are the four notice levels (§3.2.5), not lifecycle states. Their label is the icon's accessible name and the start of the notice title (COLOR-10).
+Notice rows are the four notice levels (§3.2.5), not lifecycle states. Their icon stays hidden from screen readers (§4.0.2); the notice title says the level, in visible words or as visually hidden text at its start, such as "Warning: " (COLOR-10). In the preview (§5) each notice row is a variant of the status indicator: `notice-info`, `notice-success`, `notice-warning` and `notice-error`.
 
 Interaction states have no icon. They change the control itself:
 
@@ -1390,11 +1409,11 @@ Interaction states have no icon. They change the control itself:
 | `pressed` | Pressed background or fill while activated. | `--color-surface-pressed`, `--color-accent-fill-pressed` |
 | `selected` | Selection background, the indicator bar on the leading edge, and `aria-selected` or `aria-current` (COLOR-07). | `--color-selection-bg`, `--color-selection-indicator`, `--border-width-indicator` |
 | `disabled` | Label in the disabled color, boundary in the subtle border; the reason shown as text next to it. | `--color-text-disabled`, `--color-border-subtle` |
-| `read-only` | Text keeps full contrast; a "Read-only" label says why it cannot be changed. | `--color-text-primary`, `--color-text-secondary` |
+| `read-only` | Text keeps full contrast; a "Read-only" label says why it cannot be changed, such as the file once a question is asked: "Read-only · The file is fixed once you ask a question. Start a new session for another file." (§4.1). | `--color-text-primary`, `--color-text-secondary` |
 
 Hover, pressed and selected backgrounds change over `--motion-duration-feedback` with `--motion-easing-standard`.
 
-**STATUS-01 — Icon and label together, in the state token.** A lifecycle state MUST be shown with its icon and its label from the table above, both in its state token. Where space allows only the icon (§4 says where), the label MUST be the icon's accessible name and appear in a tooltip.
+**STATUS-01 — Icon and label together, in the state token.** A lifecycle state MUST be shown with its icon and its label from the table above, both in its state token. Where space allows only the icon (§4 says where), the label MUST be visually hidden text beside the hidden icon (§4.0.2) and appear in a tooltip.
 - **Good:** A step row's status line: `icon-fixed` and "Fixed", both in `--color-step-fixed`, then "after 1 retry · 4.8 s" in `--color-text-secondary`.
 - **Bad:** A green dot beside done steps and nothing beside pending ones. *Why:* color alone carries the state (P3), and "nothing" is not a state.
 
@@ -1547,7 +1566,7 @@ Behavior by width:
 
 - **From `--breakpoint-three-column`:** each region scrolls on its own; the app bar stays in place.
 - **From `--breakpoint-two-column`:** the left column's tabs are "Plan" and "Conversation"; "Plan" is selected when a run starts. The question input stays below whichever tab is shown.
-- **Below `--breakpoint-two-column`:** one column that scrolls as a whole; nothing is sticky except table headers inside their own scroll containers. Tabs: "Conversation", "Plan" and "Step"; selecting a step opens the "Step" tab, which has a "Back to plan" text button. The agent status region shows no character (§4.10). The app bar keeps the session name, the run control and a "More" menu with the theme switch and export.
+- **Below `--breakpoint-two-column`:** one column that scrolls as a whole; nothing is sticky except table headers inside their own scroll containers. Tabs: "Conversation", "Plan" and "Step"; selecting a step opens the "Step" tab, which has a "Back to plan" text button. The agent status region shows no character (§4.10). The app bar keeps the session name, the run control and a "More" menu with the Theme menu and Export.
 - **At 320 CSS px:** as above; the page never scrolls sideways; tables, code and charts scroll inside their own containers (LAYOUT-03); file and session names truncate in the middle (TYPE-06).
 - **S1:** one centered column at every width, with `--space-4` padding below `--breakpoint-two-column` and `--space-6` from it.
 - **S3:** the outline sits beside the body from `--breakpoint-two-column`; below it, the outline becomes a "Contents" disclosure above the body.
@@ -1573,13 +1592,13 @@ Below `--breakpoint-two-column`, the theme menu and Export move into a "More" me
 - **Good:** At 320 px, a 12-column table scrolls sideways inside its card; the step's explanation above it wraps normally.
 - **Bad:** The whole page scrolls sideways because one table is wide. *Why:* every line of text then needs sideways scrolling too (WCAG 1.4.10).
 
-**LAYOUT-04 — Space is reserved before results arrive.** While a step runs, step detail MUST reserve space for each output it will show: a chart reserves `--size-chart-plot`; a table preview reserves its header and ten rows. The reserved space shows the step's status indicator in its middle.
+**LAYOUT-04 — Space is reserved before results arrive.** While a step runs, step detail MUST reserve space for each output it will show: a chart reserves `--size-chart-plot`; a table preview reserves its header and ten rows. The reserved space is an empty frame: a `--border-width-default` dashed outline in `--color-border-subtle` with `--radius-container`, or, for a table, its header row and ten empty rows with their row lines. It shows the step's status indicator in its middle.
 - **Good:** Step 4's chart area shows "Running · 0:12" at the chart's full height; when the chart arrives, nothing below it moves.
 - **Bad:** Outputs appear in a zero-height area that grows as they arrive. *Why:* the text the user is reading below jumps down (P4).
 
 #### 4.0.4 Controls
 
-Shared controls used by every component.
+Shared controls used by every component. In the preview (§5) the rows are variants: `button` for the four kinds of button, `field` for text inputs and selects, then `checkbox`, `tabs`, `tooltip`, `menu` and `dialog`.
 
 | Control | Rest | Hover | Pressed | Disabled | Shape and size |
 |---|---|---|---|---|---|
@@ -1588,13 +1607,15 @@ Shared controls used by every component.
 | Text button | No fill, no border; label `--color-accent-text` | `--color-surface-hover` | `--color-surface-pressed` | Label `--color-text-disabled` | Height `--size-control`; padding `--space-2` inline |
 | Icon button | Icon `--color-text-secondary` | `--color-surface-hover`, icon `--color-text-primary` | `--color-surface-pressed` | Icon `--color-text-disabled` | Hit area at least `--size-target-min` square around a `--size-icon` icon; `--radius-control` |
 | Text input, select | Fill `--color-surface-base`; border `--color-border-default`; text `--color-text-primary`; placeholder `--color-text-secondary` | — | — | Border `--color-border-subtle`, text `--color-text-disabled` | Height at least `--size-control`; padding `--space-2` block, `--space-3` inline; `--radius-control` |
-| Checkbox | `--size-icon` box, border `--color-border-default` on `--color-surface-base` | — | — | Border `--color-border-subtle` | Checked: fill `--color-accent-fill` with `icon-check` in `--color-text-on-accent`; hit area `--size-target-min` |
+| Checkbox | `--size-icon` box, border `--color-border-default` on `--color-surface-base` | — | — | Border `--color-border-subtle`, label `--color-text-disabled` | Checked: fill `--color-accent-fill` with `icon-check` in `--color-text-on-accent`; hit area `--size-target-min` |
 | Tabs | Label `--color-text-secondary`, label type | `--color-surface-hover` | `--color-surface-pressed` | — | Height `--size-control`; padding `--space-3` inline. Selected: `--color-selection-bg`, label `--color-text-primary`, an indicator bar of `--border-width-indicator` in `--color-selection-indicator` along the edge next to the tab panel (COLOR-07, D-050) |
 | Tooltip | `--color-surface-raised`, `--shadow-overlay`, `--border-width-default` border in `--color-border-subtle`; caption type, `--color-text-primary` | — | — | — | Up to `--size-tooltip` wide; padding `--space-1` block, `--space-2` inline; `--radius-control`; `--z-overlay` |
 | Menu | As tooltip | Items: `--color-surface-hover` | Items: `--color-surface-pressed` | Items: label `--color-text-disabled` | Items at least `--size-control` high; `--radius-container`; `--z-overlay` |
 | Dialog | `--color-surface-raised`, `--shadow-dialog`, border in `--color-border-subtle`, `--color-scrim` behind | — | — | — | `--size-dialog` wide; padding `--space-4`; `--radius-container`; `--z-dialog` |
 
 Overlays enter over `--motion-duration-enter` with `--motion-easing-enter` and leave over `--motion-duration-exit` with `--motion-easing-exit` (§3.8). Tooltips open after `--time-tooltip-delay` on pointer hover and at once on keyboard focus, stay open while hovered, and close with Escape (WCAG 1.4.13). Dialogs trap focus, close with Escape, and return focus to the control that opened them.
+
+Menus open from a menu button with `aria-haspopup="menu"` and `aria-expanded`. The menu is `role="menu"`; its items are `menuitem`, or `menuitemradio` with `aria-checked` for a choice such as the theme. Up and Down move between items, Home and End go to the first and last item, Enter and Space choose, and Escape closes the menu and returns focus to its button.
 
 **CONTROL-01 — Four button kinds, one primary per region.** Buttons MUST be primary, secondary, text or icon buttons as above, and a region (§1.4) MUST NOT show more than one primary button at a time (COLOR-04).
 - **Good:** The step detail of a step in `error` has one primary button, the agent's suggested fix, plus secondary "Edit step" and "Retry" buttons.
@@ -1604,11 +1625,11 @@ Overlays enter over `--motion-duration-enter` with `--motion-easing-enter` and l
 - **Good:** The copy button has `aria-label="Copy code"` and shows the tooltip "Copy code".
 - **Bad:** An icon button with only a `title` attribute. *Why:* `title` does not appear on keyboard focus or touch, and screen readers do not announce it reliably.
 
-**CONTROL-03 — No hover background behind a bordered control.** A control whose boundary uses `--color-border-default` MUST NOT sit on `--color-surface-hover` or `--color-surface-pressed`. Containers that hold such controls do not change background on hover.
+**CONTROL-03 — No hover background behind a bordered control.** A control whose boundary uses `--color-border-default` MUST NOT sit on `--color-surface-hover` or `--color-surface-pressed`. Containers that hold such controls do not change background on hover or when pressed, because a hovered container turns pressed when clicked.
 - **Good:** The rows of checkboxes in the export dialog keep `--color-surface-raised` on hover; the checkbox itself shows the hover state.
-- **Bad:** A table row that turns `--color-surface-hover` on hover while it contains a checkbox. *Why:* in the light theme the checkbox boundary drops to 2.91:1 against the hover background, below 3:1 (WCAG 1.4.11).
+- **Bad:** A table row that turns `--color-surface-hover` on hover while it contains a checkbox. *Why:* when the row is pressed, the checkbox boundary drops to 2.89:1 against the pressed background, below 3:1 (WCAG 1.4.11).
 
-**CONTROL-04 — Disabled controls say why.** A disabled control MUST show the reason as text next to it, or stay focusable with `aria-disabled="true"` and give the reason in its description.
+**CONTROL-04 — Disabled controls say why.** A disabled control MUST show the reason as text next to it, or stay focusable with `aria-disabled="true"` and give the reason in its description. A disabled icon button cannot take focus, so it cannot show its tooltip: its reason is visible text beside it.
 - **Good:** The disabled "Export" button with "Choose at least one file" below it.
 - **Bad:** A gray "Export" button with no explanation. *Why:* the user cannot tell what to change to make it work.
 
@@ -1659,14 +1680,14 @@ After reading (file summary):
 
 | State | Kind | Visual | Text |
 |---|---|---|---|
-| `empty` | session | Dashed area with prompt, button and limits | "Drop a CSV or Excel file here, or choose a file" |
+| `empty` | session | Dashed area with prompt, button and limits | "Drop a CSV or Excel file here", then "or" and the "Choose file" button |
 | `drag-over` | component | Accent border and selection fill while a file is held over the area | "Drop to upload" |
 | `reading-file` | session | File name, status indicator, progress bar, Cancel | "Reading file… · 45%" |
 | `upload-error` | component | The empty area again, with an error notice at its top | The message names the limit or problem and the file's value (UPLOAD-01) |
 | `ready` | session | File summary card | "Ready" in agent status; the summary's facts |
 | `hover` | interaction | On "Choose file" and the text buttons only; the area itself does not change | — |
 | `focus-visible` | interaction | Focus outline on the focused button | — |
-| `disabled` | interaction | "Replace" is disabled once the first question is sent | "The file is fixed once you ask a question. Start a new session for another file." |
+| `disabled` | interaction | "Replace" is disabled once the first question is asked | "The file is fixed once you ask a question. Start a new session for another file." |
 
 **Behavior.**
 - Accepts one `.csv` or `.xlsx` file, by drop or by "Choose file". A drop of several files is refused with "Drop one file at a time."
@@ -1676,6 +1697,7 @@ After reading (file summary):
 - **After reading:** the file summary shows the detected encoding (CSV), the sheets (Excel) with rows and columns for each, and the count of columns by detected type. "Change" next to the encoding offers the encodings the reader supports and reads the file again. "Show columns" lists each column's name and detected type.
 - The sheet select chooses which sheet's facts the summary shows; the agent can use every sheet.
 - The analysis starts only when the user asks a question (§4.2). Until then, "Replace" returns to `empty`.
+- **After the first question:** the file is fixed. "Replace" is disabled, and the file's name, wherever a field shows it, is read-only (§4.0.1). Both give one reason: "The file is fixed once you ask a question. Start a new session for another file."
 
 **Content.**
 - File names truncate in the middle, keeping the extension (TYPE-06).
@@ -1686,7 +1708,7 @@ After reading (file summary):
   - "Sheet "Orders" has 1,204,332 rows. The limit is 1,000,000 rows per sheet."
   - "Sheet "Orders" has 612 columns. The limit is 500 columns per sheet."
   - "This file is a .pdf. Choose a .csv or .xlsx file."
-  - "This file could not be read as UTF-8. Choose its encoding:" followed by the encoding select.
+  - "This file could not be read as UTF-8. Choose its encoding:" followed by the encoding select, inside the notice.
 
 **Accessibility.**
 - **Roles:** the area is a `region` named "Upload a file". "Choose file" is a `<label>` for a visually hidden `<input type="file" accept=".csv,.xlsx">`, so it works with the keyboard and screen readers. The progress bar is a `progressbar` with `aria-valuenow`.
@@ -1758,7 +1780,7 @@ Queued: "Break this down by channel" · planned when the run finishes [Cancel]
 | Suggested questions | Secondary buttons with `--radius-round`, gap `--space-2` |
 | Queued question | Caption type, `--color-text-secondary`; "Cancel" text button |
 
-**Variants.** Start (S1: visible label, suggested questions) and conversation (S2: no visible label, `aria-label`, queued question line). They differ only in these parts.
+**Variants.** Start (`start`; S1: visible label, suggested questions) and conversation (`conversation`; S2: no visible label, `aria-label`, queued question line). They differ only in these parts.
 
 **States.**
 
@@ -1767,7 +1789,7 @@ Queued: "Break this down by channel" · planned when the run finishes [Cancel]
 | `empty` | session | Field disabled | Helper text: "Add a file to ask a question" |
 | `reading-file` | session | Field disabled | Helper text: "You can ask once the file is read" |
 | `ready` | session | Field enabled; suggested questions on S1 | Placeholder: "Ask a question about your data" |
-| `planning`, `working` | session | Field enabled; the button reads "Queue" | Hint: "Your question will be planned when this run finishes" |
+| `planning`, `working` | session | Field enabled; the button reads "Queue" | Placeholder: "Ask a follow-up question"; hint: "Your question will be planned when this run finishes" |
 | `needs-input` | session | Field enabled; focus does not move to it | Placeholder: "Answer the agent's question, or ask something else" |
 | `complete`, `stopped` | session | Field enabled | Placeholder: "Ask a follow-up question" |
 | `composing` | component | No visual change; Enter confirms the input method's candidate instead of sending | — |
@@ -1777,14 +1799,14 @@ Queued: "Break this down by channel" · planned when the run finishes [Cancel]
 
 **Behavior.**
 - **Sending:** Enter sends when the field has text and no input method composition is active. Shift+Enter adds a new line. While composing (`isComposing`), Enter is left to the input method.
-- **After sending:** the field clears, the question appears in the conversation, and focus stays in the field.
+- **After sending:** once the question is accepted, the field clears, the question appears in the conversation, and focus stays in the field. Until then the text stays in the field (ASK-02).
 - **During `planning` or `working`:** sending queues the question (D-047). Only one question can be queued; while one is queued, the button reads "Replace queued question". The queued question is planned when the run finishes or stops; its steps are added after the current plan.
 - **When sending fails** (connection lost), the text stays in the field and an inline error under the field says "Not sent. Check your connection, then press Enter again."
 - **Suggested questions:** up to three, made from the file's columns, on S1 in `ready` only. Choosing one fills the field and does not send.
 - Pasted text arrives as plain text.
 
 **Content.**
-- Labels and placeholders as in the States table; the button says "Ask", or "Queue" during a run.
+- Labels and placeholders as in the States table; the button says "Ask", "Queue" during a run, or "Replace queued question" while a question is queued.
 - A placeholder is never the only label: S1 shows the label "Ask a question about your data"; S2 uses `aria-label="Message to the agent"`.
 
 **Accessibility.**
@@ -1833,7 +1855,7 @@ Queued: "Break this down by channel" · planned when the run finishes [Cancel]
 
 ```text
 ┌ Step list ────────────────────────────────────────────────┐
-│ Plan · 7 steps                    [Follow the run]        │
+│ Plan · 8 steps                    [Follow the run]        │
 ├───────────────────────────────────────────────────────────┤
 │  1  Load and check the file                               │
 │     [icon-done] Done · 1.2 s                              │
@@ -1848,7 +1870,7 @@ Queued: "Break this down by channel" · planned when the run finishes [Cancel]
 │  8  Split revenue by channel                              │
 │     [icon-pending] Pending                                │
 └───────────────────────────────────────────────────────────┘
-Step detail header: [‹ Previous]  Step 3 of 7  [Next ›]
+Step detail header: [‹ Previous]  Step 3 of 8  [Next ›]
 ```
 
 **Tokens.**
@@ -1856,7 +1878,7 @@ Step detail header: [‹ Previous]  Step 3 of 7  [Next ›]
 | Part | Tokens |
 |---|---|
 | List | `--color-surface-subtle`; rows separated by `--border-width-default` lines in `--color-border-subtle` |
-| Header | "Plan · 7 steps" in section type; "Follow the run" text button |
+| Header | "Plan · 8 steps" in section type, counting every step in the list; "Follow the run", a text button that toggles: pressed, it takes `--color-selection-bg` and a `--border-width-indicator` bar in `--color-selection-indicator` on its leading edge (COLOR-07) |
 | Row | Padding `--space-2` block, `--space-3` inline; gap `--space-1` between title and status line |
 | Step number | Body type, `--color-text-secondary`, tabular figures |
 | Title | Body type, `--color-text-primary`; up to 2 lines, then "…" (TYPE-06) |
@@ -1866,7 +1888,7 @@ Step detail header: [‹ Previous]  Step 3 of 7  [Next ›]
 | Focus | `--color-focus-ring`, `--outline-width-focus`, drawn inside the row (COLOR-06) |
 | Progress bar | Height `--size-progress` at the row's bottom edge; fill `--color-step-running`; loop `--motion-duration-progress-loop`, `--motion-easing-linear` (MOTION-04) |
 | Question divider | Caption type, `--color-text-secondary` |
-| Rerun preview | "Will rerun" in caption type, `--color-text-secondary`, after the status line |
+| Rerun preview | "will rerun" added to the status line after its detail, in caption type, `--color-text-secondary`: "Done · 1.2 s · will rerun" |
 
 **Variants.** None.
 
@@ -1882,8 +1904,8 @@ Step detail header: [‹ Previous]  Step 3 of 7  [Next ›]
 | `error` | step | `icon-error` | "Error · 3 attempts" |
 | `stale` | step | `icon-stale` | "Outdated · will rerun" |
 | `cancelled` | step | `icon-cancelled` | "Cancelled" |
-| `rerun-preview` | component | While an edit waits for confirmation, each affected row adds "Will rerun" | "Done · will rerun" |
-| `following` | component | "Follow the run" is pressed; the selection moves to the running step | Button: "Following the run" |
+| `rerun-preview` | component | While an edit waits for confirmation, each affected row's status line keeps its detail and adds "will rerun" | "Done · 1.2 s · will rerun" |
+| `following` | component | "Follow the run" is pressed (`aria-pressed="true"`), with the selection background and bar; the selection moves to the running step | Button: "Follow the run" |
 | `hover` | interaction | Hover background | — |
 | `focus-visible` | interaction | Focus outline inside the row | — |
 | `pressed` | interaction | Pressed background | — |
@@ -1891,10 +1913,10 @@ Step detail header: [‹ Previous]  Step 3 of 7  [Next ›]
 
 **Behavior.**
 - Selecting a row opens that step in step detail. Previous and Next in step detail move the selection by one step; the header shows "Step 3 of 7".
-- **Following the run (D-047):** when a run starts, following is on, and the selection moves to each step as it starts. When the user selects a step themselves, following turns off and the selection stays. "Follow the run" turns it back on and jumps to the running step.
+- **Following the run (D-047):** when a run starts, following is on, and the selection moves to each step as it starts. When the user selects a step themselves, following turns off and the selection stays. "Follow the run" turns it back on and jumps to the running step. It is a toggle button with a fixed label: pressed while following is on, not pressed while it is off.
 - **State changes:** a row's status line changes in place (§4.0.1). Rows never move or reorder.
-- **Editing (F3):** after the user edits step *k* and presses "Save and rerun" in step detail, every step that will rerun shows "Will rerun", and step detail asks "Rerun steps 3 to 7?". Confirming stops the run if one is active, sets step *k* to `pending` and later steps with results to `stale`, then runs from step *k*. Cancelling removes the preview.
-- **Follow-up questions:** their steps are added after a divider naming the question. Numbering continues.
+- **Editing (F3):** after the user edits step *k* and presses "Save and rerun" in step detail, every step that will rerun adds "will rerun" to its status line, after its detail ("Done · 1.2 s · will rerun"), and step detail asks "Rerun steps 3 to 7?". Confirming stops the run if one is active, sets step *k* to `pending` and later steps with results to `stale`, then runs from step *k*. Cancelling removes the preview.
+- **Follow-up questions:** their steps are added after a divider naming the question. Numbering continues, and the header's count includes them.
 - The list scrolls inside its region; the user's scroll position is kept while rows update.
 
 **Content.**
@@ -1902,7 +1924,7 @@ Step detail header: [‹ Previous]  Step 3 of 7  [Next ›]
 - Titles truncate after 2 lines with the full title in a tooltip and in the accessible name (TYPE-06).
 
 **Accessibility.**
-- **Roles:** an ordered list (`<ol>`) named "Plan, 7 steps". Each row is a `<button>` inside its `<li>`; the open step has `aria-current="step"`.
+- **Roles:** an ordered list (`<ol>`) named "Plan, 8 steps", where the count is every step in the list, follow-up steps included. Each row is a `<button>` inside its `<li>`; the open step has `aria-current="step"`. The divider before a follow-up question's steps is a list item without a button that reads "Question 2: Break this down by channel" (the word "Question" may be visually hidden text); it is not a step and is not counted. "Follow the run" has `aria-pressed`; its label never changes.
 - **Keyboard:**
 
   | Key | Action |
@@ -1912,7 +1934,7 @@ Step detail header: [‹ Previous]  Step 3 of 7  [Next ›]
   | Home, End | Moves focus to the first or last row |
   | Enter, Space | Opens the focused step |
 
-- **Screen reader:** each row's name is "Step 3: Compute revenue by region. Running, 12 seconds." State changes are announced once through the status live region (STATUS-03), never by the rows.
+- **Screen reader:** each row's name is "Step 3: Compute revenue by region. Running, 12 seconds."; in the rerun preview it ends "Done, 1.2 seconds; will rerun." State changes are announced once through the status live region (STATUS-03), never by the rows.
 - **Contrast:** step state colors and `--color-text-secondary` on `--color-surface-subtle`, `--color-surface-hover`, `--color-surface-pressed` and `--color-selection-bg` (all checked); selection indicator and focus ring on `--color-selection-bg` (checked).
 - **Target size:** every row is a full-width button, far above `--size-target-min`.
 
@@ -1924,7 +1946,7 @@ Step detail header: [‹ Previous]  Step 3 of 7  [Next ›]
 
 **Rules and examples.**
 
-**STEP-01 — Every row shows number, title, state and time.** A row MUST show its number, title, status indicator and, where the state has one, its duration or elapsed time.
+**STEP-01 — Every row shows number, title, state and time.** A row MUST show its number, title, status indicator and, where the state has one, its duration or elapsed time. The rerun preview adds "will rerun" after the time and never replaces it.
 - **Good:** "3 · Compute revenue by region · Running · 0:12".
 - **Bad:** A row showing only the title, with a colored left border for its state. *Why:* the state is carried by color alone, and the user cannot see how long the step has run (P3, P4).
 
@@ -1933,11 +1955,11 @@ Step detail header: [‹ Previous]  Step 3 of 7  [Next ›]
 - **Bad:** Step detail jumps to each new step as the run goes on. *Why:* the user's reading is interrupted every few seconds (P4).
 
 **STEP-03 — Show what will rerun before it reruns.** Before an edit reruns anything, the list MUST mark every step that will rerun, and step detail MUST ask for confirmation with the step range.
-- **Good:** Steps 3 to 7 show "Will rerun", and the button says "Rerun steps 3 to 7".
+- **Good:** Steps 3 to 7 keep their status lines and add "will rerun", such as "Done · 1.2 s · will rerun", and the button says "Rerun steps 3 to 7".
 - **Bad:** Saving an edit to step 3 silently reruns steps 3 to 7. *Why:* results the user was reading turn `stale` without warning (F3).
 
-**STEP-04 — Outdated results stay visible and marked.** A `stale` step MUST keep its old result visible, marked "Outdated · will rerun", until the rerun replaces it.
-- **Good:** Step 5's chart stays, with an "Outdated" notice above it in step detail.
+**STEP-04 — Outdated results stay visible and marked.** A `stale` step MUST keep its old result visible until the rerun replaces it. The step list MUST show "Outdated · will rerun" in the step's status line, and step detail MUST show the outdated notice (§4.9) above each old output.
+- **Good:** Step 5's chart stays, with the outdated notice above it in step detail: "Outdated: step 2 changed. This chart will be replaced when step 5 reruns."
 - **Bad:** Stale results disappear as soon as an earlier step is edited. *Why:* the user loses the numbers they were comparing against while the rerun runs.
 
 ### 4.4 Code cell
@@ -1955,7 +1977,7 @@ Step detail header: [‹ Previous]  Step 3 of 7  [Next ›]
 │ …   (first 12 lines)            [Show all 48 lines]            │
 ├────────────────────────────────────────────────────────────────┤
 │ Output                                                         │
-│ Rows after cleaning: 12,311                                    │
+│ Rows after cleaning: 12,466                                    │
 └────────────────────────────────────────────────────────────────┘
 Editing:
 │ (editable code)                                                │
@@ -1977,7 +1999,7 @@ Editing:
 | Editor | Field border `--color-border-default`; focus `--color-focus-ring`; hint in caption type, `--color-text-secondary`; "Save and rerun" primary, "Cancel" secondary |
 | Expand | Height change over `--motion-duration-expand`, `--motion-easing-standard` |
 
-**Variants.** Read-only (the default view) and editing.
+**Variants.** None. The read-only view and the editor are the states `read-only` and `editing` below (D-067).
 
 **States.**
 
@@ -2007,7 +2029,7 @@ Editing:
 - Numbers in text output are shown as the code printed them; they are output, not formatted values.
 
 **Accessibility.**
-- **Roles:** the cell is a `region` named "Code for step 3". Code is `<pre><code>` in a scroll container with `tabindex="0"`. Attempt tabs use `tablist`, `tab` and `tabpanel`. The editor is a labeled `<textarea>`, or an editor with the same keyboard contract.
+- **Roles:** the cell is a `region` named "Code for step 2". Code is `<pre><code>` in a scroll container with `tabindex="0"`. Attempt tabs use `tablist`, `tab` and `tabpanel`. The editor is a labeled `<textarea>`, or an editor with the same keyboard contract.
 - **Keyboard:**
 
   | Key | Action |
@@ -2042,7 +2064,7 @@ Editing:
 - **Bad:** Tab always indents, with no way out by keyboard. *Why:* keyboard users are stuck in the editor (WCAG 2.1.2).
 
 **CODE-04 — Edits work on a copy.** Editing MUST NOT change the code on screen for the running attempt, and the code shown MUST NOT change under the user while they edit.
-- **Good:** While step 3 runs, the user edits a copy; the running code stays visible in the "Attempt 1" tab until they save.
+- **Good:** While step 3 runs, the user opens the editor, which replaces the read-only view with a copy of the latest attempt's code. The run goes on with the code as it was, and the editor keeps the user's text until they save or cancel.
 - **Bad:** A new attempt by the agent replaces the editor's content while the user types. *Why:* the user's edit is lost without warning (ASK-02 applies to code too).
 
 ### 4.5 Result table
@@ -2075,17 +2097,19 @@ Editing:
 | Provenance | Caption type, `--color-text-secondary`; "Step 3" as a link in `--color-accent-text` (COLOR-05) |
 | Header row | `--color-surface-subtle`; label type, `--color-text-primary`; headers wrap to 2 lines, then "…" (TYPE-06); sticky at `--z-sticky` inside the scroll container |
 | Sort indicator | `icon-sort-ascending` or `icon-sort-descending` at `--size-icon`, `--color-text-secondary` |
+| Header sort button | Covers the header cell; hover `--color-surface-hover`, pressed `--color-surface-pressed`, changing over `--motion-duration-feedback` with `--motion-easing-standard`; never the accent color; focus outline inside the cell (COLOR-06) |
 | Cells | Body type, `--color-text-primary`; padding `--space-2` block, `--space-3` inline; numbers right-aligned in tabular figures |
 | Row lines | `--border-width-default` in `--color-border-subtle` |
 | Text columns | Grow up to `--size-table-column-max`, then truncate with "…" |
+| Sticky first column | A text first column stays at the inline start while the table scrolls sideways, on the row's own background: `--color-surface-base`, and `--color-surface-subtle` in the header |
 | Missing and special values | `--color-text-secondary` (NUM-11) |
 | Row count line | Caption type, `--color-text-secondary`; "Show all rows" text button |
 | Outdated notice | Notice info colors above the table: `--color-notice-info-bg`, `--color-notice-info-fg` |
 
 **Variants.**
-- **Preview:** in step detail; the first 10 rows, sorted as the result came.
-- **Full:** after "Show all rows", in place. Tables over 1,000 rows render only the rows in view while scrolling (virtual scrolling); the row count stays visible.
-- **Report:** static; up to 50 rows, then "Showing 50 of 1,204 rows. The full table is in the notebook."
+- **Preview** (`preview`): in step detail; the first 10 rows, sorted as the result came.
+- **Full** (`full`): after "Show all rows", in place. Tables over 1,000 rows render only the rows in view while scrolling (virtual scrolling); the row count stays visible.
+- **Report** (`report`): static; up to 50 rows, then "Showing 50 of 1,204 rows. The full table is in the notebook."
 
 **States.**
 
@@ -2100,8 +2124,10 @@ Editing:
 
 **Behavior.**
 - **Column types** come from the data: number, text, date, boolean and identifier. They set alignment, precision and format (§3.4). Identifiers are text (NUM-02).
-- **Sorting:** pressing a header sorts the whole result, not only the rows shown: ascending, descending, then the original order. Missing values sort last either way.
+- **Sorting:** pressing a header sorts the whole result, not only the rows shown: ascending, descending, then the original order. Text sorts by locale-aware collation (`Intl.Collator` with the UI language, English), so "Łódź" sorts between "Ljubljana" and "Málaga"; numbers sort by value and dates in time order. Missing values sort last either way.
 - **Copy** puts the whole result on the clipboard as tab-separated text with raw values (NUM-12).
+- **Show all rows:** the preview opens as the full table in place; there, "Show first 10 rows" returns to the preview.
+- **Outdated results:** the notice above a `stale` table is an inline notice of level info (§4.9), not the status indicator, so it uses `icon-info`; the step list shows the `stale` state.
 - **Truncated text values** show in full in a tooltip on hover and keyboard focus. The full text is always in the DOM; truncation is CSS only.
 - The index of the result is shown as the first column only when it has a name. A positional index is not shown.
 - Wide tables scroll sideways inside the card (LAYOUT-03). The first column stays in place while scrolling sideways when it is text.
@@ -2116,12 +2142,12 @@ Editing:
 
   | Key | Action |
   |---|---|
-  | Tab | Focuses the scroll container, then each header's sort button, then each truncated cell |
+  | Tab | Focuses the scroll container, then each header's sort button, then each truncated cell and each rounded cell that has a tooltip (NUM-12) |
   | Left, Right, Up, Down | Scroll the focused container |
   | Enter, Space | On a header: change the sort |
 
-- **Screen reader:** markers have their accessible names, "missing" and so on (NUM-11). Sorting announces "Sorted by Region, ascending" through the status live region. Truncation is visual only, so screen readers read full values.
-- **Contrast:** text on `--color-surface-base` and on `--color-surface-subtle` (header); markers `--color-text-secondary`; notice info pair.
+- **Screen reader:** each marker is hidden from screen readers and followed by its name as visually hidden text, "missing" and so on (NUM-11). Sorting announces "Sorted by Region, ascending" and copying announces "Table copied" through the status live region. Truncation is visual only, so screen readers read full values.
+- **Contrast:** text on `--color-surface-base`, and on `--color-surface-subtle`, `--color-surface-hover` and `--color-surface-pressed` (header); markers `--color-text-secondary`; notice info pair.
 - **Target size:** sort buttons cover the whole header cell.
 
 **Don'ts.**
@@ -2137,7 +2163,7 @@ Editing:
 - **Bad:** The table receives values cut to 30 characters. *Why:* screen readers and copy get the wrong value, and two different names can become identical.
 
 **TABLE-02 — Sort the whole result.** Sorting MUST apply to every row of the result, and the preview MUST then show the first rows of the sorted result.
-- **Good:** Sorting by revenue in a 12,480-row preview shows the 10 largest regions overall.
+- **Good:** Sorting a 12,480-row result by revenue shows the 10 largest regions overall in the preview.
 - **Bad:** Sorting reorders only the 10 preview rows. *Why:* the user reads the "top 10" as the largest values when they are not.
 
 **TABLE-03 — Say how much is shown.** Whenever a table shows fewer rows than the result has, it MUST say "Showing *n* of *N* rows".
@@ -2157,20 +2183,22 @@ Editing:
 ```text
 ┌ Chart card ────────────────────────────────────────────────────┐
 │ Monthly revenue by region                         [⧉] [⋯]      │
-│ Step 4 · 3 series · 2023-01 to 2024-12                         │
-│ Legend: ●── North   ■- - East   ▲··· South                     │
+│ Step 4 · 3 series and Other · 2023-01 to 2024-12               │
+│ Legend: ●── North   ■- - East   ▲··· South   ○ · · Other       │
 │ Revenue (USD M)                                                │
 │ 4 ┤                                         ●── North          │
 │ 2 ┤         ■ - - - - - - - - - - - - - - - ■ - East           │
-│ 0 ┼──────────────────────────────────────────────── ▲··· South │
+│   │                                         ▲··· South         │
+│ 0 ┼──────────────────────────────────────── ○ · · Other        │
 │    2023-01        2023-07        2024-01        2024-07        │
 │ ▸ Show data (24 rows)                                          │
 └────────────────────────────────────────────────────────────────┘
 Tooltip on hover or focus:
 ┌ 2024-03 ───────────────┐
-│ ● North     3.42M      │
-│ ■ East      2.10M      │
-│ ▲ South     0.87M      │
+│ ● North     $3.42M     │
+│ ■ East      $2.10M     │
+│ ▲ South     $0.87M     │
+│ ○ Other     $0.47M     │
 └────────────────────────┘
 ```
 
@@ -2191,20 +2219,20 @@ Tooltip on hover or focus:
 | Filled marks | Bars, stacked segments and heatmap cells separated by `--size-chart-gap` in `--color-surface-base`; square corners |
 | Labels inside marks | `--color-data-label-dark` or `--color-data-label-light` by step (COLOR-16) |
 | Crosshair | `--border-width-default` in `--color-border-default` |
-| Tooltip | `--color-surface-raised`; `--shadow-overlay`; `--border-width-default` border in `--color-border-subtle`; up to `--size-tooltip` wide; padding `--space-2`; caption type; values in `--color-text-primary`, tabular figures; swatches are the series marker at `--size-chart-marker`; `--z-overlay` |
+| Tooltip | `--color-surface-raised`; `--shadow-overlay`; `--border-width-default` border in `--color-border-subtle`; `--radius-control`, as every tooltip (§4.0.4); up to `--size-tooltip` wide; padding `--space-2`; caption type; values in `--color-text-primary`, tabular figures; swatches are the series marker at `--size-chart-marker`; `--z-overlay` |
 | Show data | Text button that opens a result table (§4.5) |
 
 **Variants.** By chart type. The agent picks the type from what the question asks; no other types are drawn (D-044).
 
 | Type | Used for | Second cue besides color | Limits |
 |---|---|---|---|
-| Bar | One measure across categories. Horizontal when category names are text; vertical for ordered categories. | Category labels on the axis | Starts at zero; at most 30 bars, the rest grouped into "Other" |
-| Grouped bar | One measure across categories, split by up to 3 series | Bars in legend order within each group; the series marker above each bar | Up to 3 series |
-| Stacked bar | Parts of a total across categories | Segments in legend order from the baseline; each segment's name as a direct label beside the last bar, outside the marks (COLOR-16, D-062) | Up to 5 segments; totals labeled at the end |
-| Line | A measure over time | Dash pattern, a marker at the last point of each line, direct labels at line ends | Up to 7 series plus "Other" |
-| Scatter | Two measures against each other | Marker shape per series | Up to 5,000 points; above that, a heatmap of binned points |
-| Histogram | The distribution of one measure | Bin edges on the axis | One series; bins of equal width |
-| Heatmap | A measure across two categories, or binned points | The value printed in each cell when the cell is wide enough for it; the scale legend | Sequential steps, or diverging around a named midpoint |
+| Bar (`bar`) | One measure across categories. Horizontal when category names are text; vertical for ordered categories. | Category labels on the axis | Starts at zero; at most 30 bars, the rest grouped into "Other" |
+| Grouped bar (`grouped-bar`) | One measure across categories, split by up to 3 series | Bars in legend order within each group; the series marker above each bar | Up to 3 series |
+| Stacked bar (`stacked-bar`) | Parts of a total across categories | Segments in legend order from the baseline; each segment's name as a direct label beside the last bar, outside the marks, in stack order (COLOR-16, D-062). Labels that do not fit beside their segment move apart; none is ever dropped, "Other" included | Up to 5 segments; totals labeled at the end |
+| Line (`line`) | A measure over time | Dash pattern, a marker at the last point of each line, direct labels at line ends | Up to 7 series plus "Other" |
+| Scatter (`scatter`) | Two measures against each other | Marker shape per series | Up to 5,000 points; above that, a heatmap of binned points |
+| Histogram (`histogram`) | The distribution of one measure | Bin edges on the axis | One series; bins of equal width |
+| Heatmap (`heatmap`) | A measure across two categories, or binned points | The value printed in each cell when the cell is wide enough for it; the scale legend | Sequential steps, or diverging around a named midpoint |
 
 Series markers and dashes, in series order:
 
@@ -2226,9 +2254,9 @@ A highlighted series (COLOR-15) keeps its marker and dash and takes `--color-dat
 | State | Kind | Visual | Text |
 |---|---|---|---|
 | `running` | step | Reserved space of `--size-chart-plot` with the status indicator in its middle (LAYOUT-04) | "Running · 0:12" |
-| `stale` | step | The chart stays; an outdated notice above it | "Outdated: step 2 changed. This chart will be replaced when step 4 reruns." |
-| `point-active` | component | Crosshair (line) or the active mark's ring in `--color-text-primary` (bar, scatter, heatmap); tooltip | The tooltip's values |
-| `data-open` | component | "Show data" expanded into a result table below the plot | "Hide data" |
+| `stale` | step | The chart stays; the outdated notice (§4.9) above it | "Outdated: step 2 changed. This chart will be replaced when step 4 reruns." |
+| `point-active` | component | Crosshair (line) or the active mark's ring in `--color-text-primary` (bar, scatter, heatmap); on a stacked bar the whole bar is active and the ring goes around all its segments; tooltip | The tooltip's values; on a stacked bar, every segment and the total |
+| `data-open` | component | "Show data" expanded into a result table below the plot | "Hide data (24 rows)": the row count stays |
 | `no-points` | component | Axes without marks and one line in the plot's middle | "Nothing to plot: the result has no rows." |
 | `focus-visible` | interaction | Focus outline inside the plot's edge, since the plot scrolls in its own container (COLOR-06); the active point as in `point-active` | — |
 | `hover` | interaction | `point-active` follows the pointer | — |
@@ -2238,33 +2266,48 @@ A highlighted series (COLOR-15) keeps its marker and dash and takes `--color-dat
 - **More than seven series:** the smallest go into "Other", or the chart becomes small multiples (COLOR-12).
 - **Legend:** a legend above the plot whenever there are two or more series. Each entry is the series marker, for lines also a short segment of its dash, and the name.
 - **Direct labels:** lines with four series or fewer also get their names at their ends, when the labels do not overlap; the legend stays.
-- **Axes:** the value axis has 3 to 6 ticks at round values, one K, M or B notation (NUM-08), and its unit in the axis title (NUM-07). Bars start at zero. A line or scatter axis that does not start at zero says so in its lowest tick label.
-- **Hover and focus:** a line chart's crosshair snaps to the nearest x value and the tooltip lists every series at it, in legend order. On bars, scatter points and heatmap cells, the tooltip shows the one mark. Tooltip values are exact (NUM-12).
-- **Keyboard:** the plot is focusable. Left and Right move the active point along x; Up and Down move between series at the same x; Home and End go to the first and last point. The tooltip follows the active point.
-- **Copy:** "Copy" puts the chart's data on the clipboard as tab-separated text. The "More" menu offers "Download SVG".
+- **Axes:** the value axis has 3 to 6 ticks at round values (1, 2 or 5 times a power of ten; when a step gives more than 6 ticks, the next larger step), one K, M or B notation (NUM-08), and its unit in the axis title (NUM-07). Bars start at zero. A line or scatter axis that does not start at zero says so in its lowest tick label.
+- **Units:** the unit is the one the axis title names (NUM-07). Ticks and the data table's cells stay bare; the table names the unit in each value column's header ("North (USD M)", "Share (%)"). The tooltip, the announcement and the summary write each value with its unit, as prose does: "$3.42M", "38.4%", "768 orders".
+- **Hover and focus:** a line chart's crosshair snaps to the nearest x value and the tooltip lists every series at it, in legend order. On a bar, one bar of a grouped bar, a scatter point or a heatmap cell, the tooltip shows that one mark. On a stacked bar the whole bar is active: the ring goes around all its segments, and the tooltip lists every segment in legend order, then the total. Tooltip values are exact (NUM-12).
+- **Keyboard:** the plot is the chart's focus target, with the keys in Accessibility. It keeps the active mark in view: when the plot scrolls sideways (Width below), moving to a mark outside the visible part scrolls that mark into view. The tooltip follows the active mark.
+- **Active mark:** moving it, by pointer or by key, changes only the crosshair, the ring and the tooltip. The plot is never redrawn or replaced for it, so focus and the screen reader's place stay where they are.
+- **Copy:** "Copy" puts the chart's data on the clipboard as tab-separated text: the data table's header row, units included, then one line per row with the raw values, unformatted, with an ASCII minus and no K, M or B rounding (NUM-12). The "More" menu offers "Download SVG".
 - **Width:** the plot fills the card's width. When the card is narrower than the chart's minimum layout (every tick label on one line), the plot scrolls sideways inside its card; the title, provenance, legend and data stay outside the scroll (LAYOUT-03).
 - **Arrival:** a chart appears complete in its reserved space; nothing grows or draws in (MOTION-02).
 
 **Content.**
 - The title states what the chart shows. Where the chart answers the question, the title can state the answer: "North grew fastest in 2024".
-- The provenance line: "Step 4 · 3 series · 2023-01 to 2024-12".
+- The provenance line: "Step 4 · 3 series and Other · 2023-01 to 2024-12". "Other" is a group, not a series: it is named, never counted.
 - Axis titles carry units; dates follow NUM-09; tick values follow §3.4.
 
 **Accessibility.**
-- **Roles:** the SVG has `role="img"`, `aria-labelledby` the title and `aria-describedby` a text summary. The summary is generated: type, measure, range, series count, and the highest and lowest values, such as "Line chart of revenue (USD M) by month, 2023-01 to 2024-12, 3 series. Highest: North, 2024-11, 4.2M. Lowest: South, 2023-02, 0.3M." The data table under "Show data" is the full text equivalent.
+- **Roles:** the SVG has `role="img"`, `aria-labelledby` the title and `aria-describedby` a text summary. The summary is generated in sentence case, with values and their units as in Units above, by one pattern per type:
+  - **Line, grouped bar, stacked bar:** type, measure, x and its range, the series count, then the highest and lowest values: "Line chart of revenue (USD M) by month, 2023-01 to 2024-12, 3 series and Other. Highest: North, 2024-11, $4.21M. Lowest: South, 2023-02, $0.30M." A stacked bar gives its highest and lowest totals: "Highest total: 2024 Q4, $22.49M."
+  - **Bar:** type, measure, the categories and their count, then the highest and lowest bar: "Bar chart of share of revenue (%) by channel, 5 bars. Highest: Online store, 38.4%. Lowest: Other, 6.6%." Categories without an order get no range; ordered ones, on a vertical bar chart, add it.
+  - **Histogram:** type, measure, the bins and their range, then the highest and lowest bin: "Histogram of orders by order value (USD), 8 bins of 50 from 0 to 400. Highest: 100–150, 3,412 orders. Lowest: 350–400, 268 orders."
+  - **Scatter:** both measures, the series and point counts, then each measure's range: "Scatter plot of order value (USD) against delivery time (days), 2 series, 44 points. Order value from $48.26 to $371.03; delivery time from 1 to 14 days."
+  - **Heatmap:** measure, both categories and the cell count, then the highest and lowest cell: "Heatmap of orders by weekday and hour (UTC), 7 by 6 cells. Highest: Friday, 12–15, 768 orders. Lowest: Tuesday, 0–3, 38 orders."
+
+  The data table under "Show data" is the full text equivalent.
 - **Keyboard:**
 
   | Key | Action |
   |---|---|
-  | Tab | Focuses the plot, then "Show data", "Copy" and "More" |
-  | Left, Right | Previous or next point along x |
-  | Up, Down | Previous or next series at the same x |
-  | Home, End | First or last point |
+  | Tab | Moves to "Copy", "More", the plot, then "Show data" |
+  | Left, Right | Previous or next point along x. Scatter: the previous or next point of the active series, in x order. Heatmap: the previous or next cell in the row, without wrapping |
+  | Up, Down | Previous or next series at the same x (line, grouped bar). Scatter: the point of the previous or next series nearest in x. Heatmap: the cell in the row above or below. Horizontal bar: the previous or next bar. Stacked bar, vertical bar and histogram: nothing |
+  | Home, End | First or last point. Heatmap: first or last cell of the row |
   | Escape | Closes the tooltip |
 
-- **Screen reader:** the active point is announced as the tooltip's text, such as "2024-03, North 3.42M", through a live region that belongs to the plot and speaks only while the plot has focus.
+  Arrow keys, Home and End never scroll the page while the plot has focus.
+- **Screen reader:** a live region that belongs to the plot speaks only while the plot has focus. When the active mark changes, it reads the tooltip's heading, then the active series first, with each value and its unit:
+  - Line, grouped bar: the x value and the active series: "2024-03, North $3.42M". Up and Down reach the other series.
+  - Bar, histogram: the category or bin and the value: "Online store, 38.4%".
+  - Stacked bar, where the whole bar is active: the category, every segment in legend order, then the total: "2024 Q1, North $9.87M, East $6.26M, South $2.41M, Other $1.37M, Total $19.91M".
+  - Scatter: the series, then both values: "Online store, Delivery time 10 days, Order value $134.39".
+  - Heatmap: the row and the column, then the value: "Friday, 12–15, 768 orders".
 - **Contrast:** every series color, "Other" and the highlight reach 3:1 on `--color-surface-base` and on `--color-surface-raised` (tooltip swatches) in both themes, checked in §3.2.8. Series 1 and series 4 are close to 3:1 in the light theme (3.11:1 and 3.13:1), so their marks never go below `--size-chart-line` and `--size-chart-marker`, and their marker and dash are always drawn (CHART-01, CHART-02). Text uses text tokens only.
-- **Target size:** pointer hit areas for points and bars are at least `--size-target-min`, larger than the marks.
+- **Target size:** a bar, a stacked bar or a heatmap cell is active anywhere on its rectangle, and a mark narrower or shorter than `--size-target-min` still has a hit area of at least `--size-target-min` in each direction, centered on it. A scatter point's hit area is at least `--size-target-min` across, larger than its marker. On a line chart the whole plot is the hit area, and the crosshair snaps to the nearest x value.
 
 **Don'ts.**
 - Don't draw pie, donut, 3D, area-only or dual-axis charts.
@@ -2276,7 +2319,7 @@ A highlighted series (COLOR-15) keeps its marker and dash and takes `--color-dat
 
 **Rules and examples.**
 
-**CHART-01 — Every series has its marker and dash, always.** Every series MUST be drawn with its marker shape and, for lines, its dash pattern from the series table, in every state, not only on hover.
+**CHART-01 — Every series keeps its second cue, always.** Every series MUST be drawn with the second cue that the Variants table gives its chart type, in every state, not only on hover. Where that cue is a marker (line, grouped bar, scatter), it MUST be the series' marker from the series table, and a line MUST also have its dash. Bar, stacked bar, histogram and heatmap charts carry their cue in labels, stack order, bin edges or printed values, as the Variants table says, and need no marker.
 - **Good:** Three lines: series 1 solid with circles, series 2 long dashes with squares, series 3 dots with upward triangles, each named at its end.
 - **Bad:** Three solid lines that differ only in color, with markers shown on hover. *Why:* in grayscale print and for color-blind readers the lines cannot be told apart, and light-theme series 1 and 4 are close to 3:1 against white (P3).
 
@@ -2289,7 +2332,7 @@ A highlighted series (COLOR-15) keeps its marker and dash and takes `--color-dat
 - **Bad:** Revenue on a left axis and orders on a right axis. *Why:* where the two lines cross depends only on how the axes were scaled, and readers take it as meaningful.
 
 **CHART-04 — Every chart has its data as a table.** Every chart MUST have a "Show data" control that shows its data as a result table (§4.5), and a generated text summary as its description.
-- **Good:** "Show data (24 rows)" under a line chart opens a table of month, North, East and South.
+- **Good:** "Show data (24 rows)" under a line chart of 3 series and Other opens a table of month, North, East, South and Other, each value column headed with its unit.
 - **Bad:** A chart image with alt text "Chart". *Why:* screen-reader users get no data, and nobody can read exact values.
 
 **CHART-05 — Only the listed chart types.** Charts MUST be one of the seven types in the Variants table, within its limits.
@@ -2304,7 +2347,7 @@ A highlighted series (COLOR-15) keeps its marker and dash and takes `--color-dat
 
 ```text
 ┌ Fix display ───────────────────────────────────────────────────┐
-│ [icon-fixed] Fixed by the agent after 1 retry · 4.8 s          │
+│ [icon-fixed] Fixed · after 1 retry · 4.8 s                     │
 │ Column "order_date" had text values like "n/a", so it could    │
 │ not be read as dates. The agent now skips them: 14 rows.       │
 │ ▾ What changed (attempt 1 → attempt 2)                         │
@@ -2317,10 +2360,11 @@ A highlighted series (COLOR-15) keeps its marker and dash and takes `--color-dat
 └────────────────────────────────────────────────────────────────┘
 State error:
 ┌ Fix display (error notice) ────────────────────────────────────┐
-│ [icon-error] Error after 3 attempts                            │
+│ [icon-error] Error · 3 attempts                                │
 │ The file has no column "region". Columns with similar names:   │
 │ "Region_Name", "sales_region".                                 │
 │ [Use "Region_Name"]  [Edit step]  [Retry]                      │
+│ ▸ What changed (attempt 2 → attempt 3)                         │
 │ ▸ Error from attempt 3 (KeyError)                              │
 └────────────────────────────────────────────────────────────────┘
 ```
@@ -2338,23 +2382,23 @@ State error:
 | Raw error | `--font-family-mono`, code type, `--color-text-primary` on `--color-surface-code`; scrolls in its own container |
 | Actions | One primary (the agent's suggestion, when there is one), secondary "Edit step" and "Retry" (CONTROL-01) |
 
-**Variants.** By step state: `fixing`, `fixed` and `error`. A step that never failed has no fix display.
+**Variants.** None. The display differs by step state, `fixing`, `fixed` and `error`, which are its states below (D-067). A step that never failed has no fix display.
 
 **States.**
 
 | State | Kind | Visual | Text |
 |---|---|---|---|
 | `fixing` | step | Panel with the fixing indicator; the cause of the last failure; the diff once the new attempt's code exists | "Fixing · attempt 2 of 3 · 0:31" |
-| `fixed` | step | Panel with the fixed indicator; cause; "What changed" collapsed | "Fixed by the agent after 1 retry · 4.8 s" |
-| `error` | step | Error notice with cause and actions, expanded | "Error after 3 attempts" |
-| `stale` | step | The panel of the earlier run stays, under the outdated notice of step detail | "Outdated: from the previous run" |
+| `fixed` | step | Panel with the fixed indicator; cause; "What changed" collapsed | "Fixed · after 1 retry · 4.8 s" |
+| `error` | step | Error notice with the header, the cause and the actions shown; "What changed (attempt 2 → attempt 3)" and the raw error collapsed | "Error · 3 attempts" |
+| `stale` | step | The panel of the earlier run stays, under the outdated notice (§4.9) | "Outdated: step 1 changed. This fix will be replaced when step 2 reruns." |
 | `diff-open` | component | "What changed" expanded | "Hide what changed" |
 | `trace-open` | component | The raw error expanded | "Hide error" |
 | `hover` | interaction | On buttons and disclosures | — |
 | `focus-visible` | interaction | On buttons, disclosures and the raw error's scroll container | — |
 
 **Behavior.**
-- **Attempts:** a step gets at most three attempts (D-035). Each failed attempt adds its cause; the diff compares the shown attempt with the one before it. The attempt tabs of the code cell (§4.4) show each attempt in full.
+- **Attempts:** a step gets at most three attempts (D-035). Each failed attempt adds its cause; "What changed" compares the shown attempt with the one before it: "attempt 1 → attempt 2" for a step fixed on its second attempt, "attempt 2 → attempt 3" for a step in `error` after three. The attempt tabs of the code cell (§4.4) show each attempt in full.
 - **`fixed`:** the cause and "What changed" stay available for as long as the step exists, also in the notebook (§4.8). The panel never disappears.
 - **`error`:** the session moves to `needs-input` (§1.6.1) and the user gets the `needs-input` notification (NOTIFY-01). The panel offers:
   - **The agent's suggestion**, as the primary button, when the agent has one, such as "Use "Region_Name"". It edits the step and reruns it after the rerun preview (STEP-03).
@@ -2364,13 +2408,14 @@ State error:
 - **Raw error:** the exception type is in the disclosure's label. The full traceback is inside, collapsed by default, never cut.
 
 **Content.**
-- **The cause** comes first, in plain language: what failed, in which column or value, and what the agent did. It names columns and values in quotes.
+- **The header** is the status indicator, word for word (STATUS-02): "Fixing · attempt 2 of 3 · 0:31", "Fixed · after 1 retry · 4.8 s", "Error · 3 attempts". Anything longer, such as who made the fix, belongs in the cause below it.
+- **The cause** comes first, below the header, in plain language: what failed, in which column or value, and what the agent did. It names columns and values in quotes.
 - **The raw error** comes second, unchanged.
 - **Never blame the user or the file:** "Column "order_date" has text values like "n/a"", not "Your file is broken".
 - Counts follow §3.4: "14 rows".
 
 **Accessibility.**
-- **Roles:** the `fixing` and `fixed` panel is a `region` named by its header. The `error` panel is a notice; it is announced by the `needs-input` notification, not by itself. Disclosures are `<button aria-expanded>`. The diff is a table of lines whose first cell is the "+" or "−" marker, with a visually hidden "added" or "removed".
+- **Roles:** the `fixing` and `fixed` panel is a `region` named by its header. The header's status indicator has the accessible name of §4.0.1, word for word: "Fixing, attempt 2 of 3", "Fixed by the agent after 1 retry; code changed", "Error after 3 attempts; needs your input". The `error` panel is a notice; it is announced by the `needs-input` notification, not by itself. Disclosures are `<button aria-expanded>`. The diff is a table of lines whose first cell is the "+" or "−" marker, with a visually hidden "added" or "removed".
 - **Keyboard:**
 
   | Key | Action |
@@ -2378,8 +2423,8 @@ State error:
   | Tab | Moves through actions, disclosures and the raw error's container |
   | Enter, Space | Activates the focused action or disclosure |
 
-- **Screen reader:** "Step 3 fixed by the agent after 1 retry" is announced once through the status live region (STATUS-03). Diff lines are read with "added" or "removed" before the code.
-- **Contrast:** step state colors on `--color-surface-base`; `--color-notice-error-fg` and `--color-text-primary` on `--color-notice-error-bg`; diff markers and syntax colors on both diff backgrounds (COLOR-17); all checked in §3.2.8.
+- **Screen reader:** "Step 2 fixed by the agent after 1 retry" is announced once through the status live region (STATUS-03). Diff lines are read with "added" or "removed" before the code.
+- **Contrast:** step state colors on `--color-surface-base`; `--color-notice-error-fg`, `--color-text-primary` and the header's detail in `--color-text-secondary` on `--color-notice-error-bg`; diff markers and syntax colors on both diff backgrounds (COLOR-17); all checked in §3.2.8.
 - **Target size:** buttons at least `--size-control` high.
 
 **Don'ts.**
@@ -2391,14 +2436,14 @@ State error:
 **Rules and examples.**
 
 **FIX-01 — A fix is always visible.** A `fixed` step MUST show that it was fixed, the cause, and what changed, in step detail and in the notebook. The step list shows the fixed state (§4.3).
-- **Good:** "Fixed by the agent after 1 retry" above the outputs, with "What changed" one click away.
+- **Good:** "Fixed · after 1 retry · 4.8 s" above the outputs, the cause below it, and "What changed" one click away.
 - **Bad:** A fixed step shown as `done`, with only the final code. *Why:* the user cannot tell that the agent changed how data was handled, here by skipping 14 rows (P2).
 
 **FIX-02 — Plain cause first, raw error second.** The display MUST start with the cause in plain language and keep the raw error, unchanged, in a disclosure.
 - **Good:** "Column "region" does not exist. Columns with similar names: "Region_Name", "sales_region"." with "Error from attempt 3 (KeyError)" collapsed below.
 - **Bad:** A 40-line traceback as the first thing in step detail. *Why:* most users cannot read it, and the cause is buried in its last line.
 
-**FIX-03 — Show the attempt count.** The fixing, fixed and error displays MUST say which attempt and of how many: "attempt 2 of 3", "after 1 retry", "after 3 attempts".
+**FIX-03 — Show the attempt count.** The fixing, fixed and error displays MUST say which attempt and of how many, in the status indicator's detail (§4.0.1): "attempt 2 of 3", "after 1 retry", "3 attempts".
 - **Good:** "Fixing · attempt 3 of 3 · 0:08".
 - **Bad:** "Retrying…" with no count. *Why:* the user cannot tell whether to wait or step in.
 
@@ -2431,7 +2476,7 @@ Report (S3 and the exported file):
 ┌ Report ────────────────────────────────────────────────────────┐
 │ Contents │ Quarterly revenue analysis          (title)         │
 │ (outline)│ sales_2024.csv · 12,480 rows · Dec 17, 2026         │
-│          │ Answer: North grew fastest in 2024 (+18.2%).        │
+│          │ Answer: North grew fastest in 2024 (+42.3%).        │
 │          │ 1. Which region grew fastest? (heading)             │
 │          │    explanation · chart · ▸ Data                     │
 │          │ Method: steps, states and fixes                     │
@@ -2449,13 +2494,13 @@ Report (S3 and the exported file):
 | Report page | `--color-surface-base`; body up to `--size-report-body`; outline `--size-region-outline` on `--color-surface-subtle` from `--breakpoint-two-column` |
 | Report text | Title in title type; question headings in heading type; section titles in section type; paragraphs in prose type up to `--size-measure-prose`; the answer's key figure in figure type |
 | Report space | `--space-7` above each question; `--space-5` between outputs |
-| Report figures | Chart cards (§4.6) and result tables (§4.5) in their report variants |
+| Report figures | Charts as static chart cards (§4.6): the SVG with its title, provenance, legend, generated summary and "Show data" table, with no Copy, More, tooltip or keyboard navigation, the same in S3 as in the file, which has no script. Result tables (§4.5) in their `report` variant |
 
 **Variants.**
-- **Dialog**, over S2 or S3.
-- **Report in the app** (S3), with the outline.
-- **Exported report**, the same page as one file. It embeds `tokens.css`, follows the reader's light or dark preference, and has no scripts. Each chart's data is in a `<details>` element (D-038).
-- **Printed report**: the print stylesheet forces the light theme, keeps figures and table rows from splitting across pages, and repeats table headers.
+- **Dialog** (`dialog`), over S2 or S3.
+- **Report in the app** (`report`; S3), with the outline.
+- **Exported report** (`exported`), the same page as one file. It embeds `tokens.css`, follows the reader's light or dark preference, and has no scripts. Each chart is a static SVG with its summary, and its data is in a `<details>` element (D-038).
+- **Printed report** (`printed`): the print stylesheet forces the light theme, keeps figures and table rows from splitting across pages, and repeats table headers.
 
 **States.**
 
@@ -2537,7 +2582,7 @@ Report (S3 and the exported file):
 ```text
 Inline notice:
 ┌─────────────────────────────────────────────────────────────┐
-│ [icon] Title, starting with the level's word when needed     │
+│ [icon] Level word ("Warning: "), then the title              │
 │        Body text.                         [Action] [×]       │
 └─────────────────────────────────────────────────────────────┘
 needs-input notification (agent status region):
@@ -2563,7 +2608,7 @@ Tab title: "Needs input · Quarterly revenue analysis"
 | Motion | Toasts enter over `--motion-duration-enter`, `--motion-easing-enter`, and leave over `--motion-duration-exit`, `--motion-easing-exit` |
 | Timing | `--time-toast` |
 
-**Variants.** Inline notices by level: info, success, warning, error, with the icons and words in §4.0.1. Toasts are info or success only.
+**Variants.** Inline notices by level: `info`, `success`, `warning` and `error`, with the icons and words in §4.0.1. Toasts (`toast`) are info or success only.
 
 **States.**
 
@@ -2578,6 +2623,7 @@ Tab title: "Needs input · Quarterly revenue analysis"
 
 **Behavior.**
 - **Inline notices** appear and disappear with their cause. Only info and success notices have a close button; warning and error notices stay until fixed.
+- **The outdated notice** is the one notice for a `stale` step (STEP-04), defined here for every component. It is an inline info notice in step detail, directly above each output that the rerun will replace: a table, a chart or a fix display. Its title follows one pattern, naming the step that changed, the output and the step that will rerun: "Outdated: step 2 changed. This chart will be replaced when step 4 reruns." It has no close button and goes when the rerun replaces the output. The step list shows the same state as "Outdated · will rerun" in the step's status line (§4.3).
 - **The `needs-input` notification** appears when the session enters `needs-input` and disappears when it leaves. "Go to step 5" opens that step and moves focus to its fix display. It does not move focus by itself.
 - **Toasts:** at most three at once; the newest at the bottom; when a fourth arrives, the oldest closes. A toast closes after `--time-toast`, counted only while it is neither hovered nor focused, or with its close button. Below `--breakpoint-two-column`, toasts span the window less `--space-4` on each side.
 - **Tab title:** while the tab is hidden, the title becomes "Needs input · {session}" or "Done · {session}"; it returns to the session name when the tab is shown.
@@ -2585,7 +2631,7 @@ Tab title: "Needs input · Quarterly revenue analysis"
 
 **Content.**
 - Titles say what happened, in one line: "Report exported", "Step 5 needs your input".
-- Warning and error titles begin with the problem; the level word is in the icon's accessible name (COLOR-10).
+- **The level word** starts every notice title (COLOR-10): as visible words when the title begins with them, such as the fix display's "Error · 3 attempts", and otherwise as visually hidden text, "Warning: " before "2 steps are not finished". The icon stays hidden from screen readers. After the level word, the title begins with the problem.
 - Bodies say what to do next when there is something to do.
 
 **Accessibility.**
@@ -2656,10 +2702,10 @@ Below --breakpoint-two-column (no character):
 | Session label | Status indicator (§4.0.1) in label type, `--color-session-{state}` |
 | Caption | Caption type, `--color-text-secondary`, tabular figures |
 | Progress bar | Height `--size-progress`; track `--color-border-subtle`; fill `--color-session-reading-file` while reading, `--color-session-working` during a run; value change over `--motion-duration-state`, `--motion-easing-standard` |
-| Pause control | Icon button (§4.0.4) with `icon-pause`, or `icon-play` while paused |
+| Pause control | Icon button (§4.0.4) with `icon-pause`, or `icon-play` while paused. While on, the selection look of COLOR-07: `--color-selection-bg` and a `--border-width-indicator` bar in `--color-selection-indicator` on its leading edge |
 | Character motion | `--motion-duration-character-blend`, `--motion-easing-standard`, `--motion-duration-character-idle`, `--motion-character-fps-max` |
 
-**Variants.** With the character (from `--breakpoint-two-column`) and compact (below it, without the character).
+**Variants.** With the character (`character`, from `--breakpoint-two-column`) and compact (`compact`, below it, without the character).
 
 **States.** Each session state, with its label, caption and clip. The clips' movement is in §3.8.1.
 
@@ -2676,10 +2722,10 @@ Below --breakpoint-two-column (no character):
 | `motion-paused` | component | The still image of the state; step progress bars static; elapsed times in whole minutes (D-043); the pause button pressed | "Running step 3 of 7" · "Compute revenue by region · 2 min" |
 | `hover` | interaction | On the pause button | — |
 | `focus-visible` | interaction | On the pause button | — |
-| `pressed` | interaction | The pause button while motion is paused (`aria-pressed="true"`) | — |
+| `pressed` | interaction | The pause button while motion is paused: `aria-pressed="true"` and the selection look (§1.6.3, COLOR-07), kept until it is pressed again | — |
 
 **Behavior.**
-- **Label:** the session label changes with the state at once; the character blends to the new clip over `--motion-duration-character-blend`, interrupting the current clip.
+- **Label:** the session label's icon and words crossfade to the new state over `--motion-duration-state`, `--motion-easing-standard`, as every status indicator does (§4.0.1); the character blends to the new clip over `--motion-duration-character-blend`, interrupting the current clip.
 - **Loading the character:**
   - The still image of the current state shows first.
   - The model loads after the page is usable and replaces the still image once ready.
@@ -2691,7 +2737,14 @@ Below --breakpoint-two-column (no character):
 
   The choice is kept on the device for later sessions.
 - **When the character stops:** rendering stops while the tab is hidden, while paused and under reduced motion (§3.8.1).
-- **Below `--breakpoint-two-column`:** the character is not loaded or rendered. The compact row keeps the label, caption and progress.
+- **Below `--breakpoint-two-column`:** the character is not loaded or rendered. The compact row keeps the label, the caption and the progress bar, and in `needs-input` the `needs-input` notification with "Go to step 5" below it (§4.9). The caption moves onto the label's line after " · " and leaves out the step title, which the step list shows:
+  - `empty`, `needs-input`, `stopped`: the label alone.
+  - `reading-file`: "Reading file… · 45%", with the progress bar.
+  - `ready`: "Ready · 12,480 rows · 24 columns".
+  - `planning`: "Planning… · 0:04".
+  - `working`: "Running step 3 of 7 · 0:12", with the progress bar; "Running step 3 of 7 · 2 min" while motion is paused.
+  - `complete`: "Done · 7 steps · 2:41".
+- **Until the asset exists:** the product shows the text alone, with the label, caption and progress and no character box, placeholder or empty space. MOTION-08 applies from the day the still images are delivered (D-065).
 
 **Content.** Labels and captions as in §4.0.1 and the table above. The character never shows text, numbers or a speech bubble.
 
@@ -2729,7 +2782,7 @@ A delivery that breaks any item is not shipped: the app shows the still images u
   | Tab | Reaches the pause button and, in `needs-input`, "Go to step" |
   | Enter, Space | Toggles the pause button |
 
-- **Screen reader:** the label and caption are plain text, not a live region; state changes are announced once by the status live region (STATUS-03).
+- **Screen reader:** the label and caption are plain text, not a live region; state changes are announced once by the status live region (STATUS-03). The label's accessible name is the one in §4.0.1, word for word, such as "Reading file, 45 percent" or "Ready for a question"; a caption that only repeats it, such as "45%", is hidden from screen readers.
 - **Contrast:** session state colors and `--color-text-secondary` on `--color-surface-subtle`, which also covers the progress fill (state colors reach 4.5:1 on that surface, §3.2.8).
 - **Target size:** the pause button's hit area is at least `--size-target-min`.
 
@@ -2766,7 +2819,7 @@ A delivery that breaks any item is not shipped: the app shows the still images u
 ### 5.1 Opening the page
 
 - **Open it from the folder.** Open `preview.html` in a browser straight from the repository folder, by double-click or the browser's "Open File". No server, build or network is needed.
-- **One external file.** The page loads `tokens.css` by relative path and nothing else; keep the two files side by side. All other CSS, the icon sprite of §4.0.2 and one script are inline. There are no external URLs, fonts, images or libraries; text uses the system fonts of `--font-family-ui` and `--font-family-mono`.
+- **One external file.** The page loads `tokens.css` by relative path and nothing else; keep the two files side by side. All other CSS, the icon sprite of §4.0.2 and one script, plus JSON data blocks for the charts, are inline. There are no external URLs, fonts, images or libraries; text uses the system fonts of `--font-family-ui` and `--font-family-mono`.
 - **Theme.** The "Theme" control at the top chooses System, Light or Dark. System, the default, removes `data-theme` from `<html>` and follows the device; Light and Dark set it (TOKEN-02). The choice is not kept: every load starts at System (D-061).
 - **Reduced motion.** The page follows the device's `prefers-reduced-motion` setting; it has no control of its own for it.
 
@@ -2774,11 +2827,35 @@ A delivery that breaks any item is not shipped: the app shows the still images u
 
 The page is built by the rules it shows.
 
-- **Tokens only.** Every color, font size, space, radius, shadow, duration and easing is a §3 token (U2), and no `--color-tone-*` token is used (TOKEN-01). The only other lengths are breakpoint values in media queries, as in §4, the 1px box that keeps visually hidden text readable to screen readers, and `100vh`, which keeps the contents list within the window.
-- **Structure.** Landmarks: a header (banner) with the title and the theme control, a "Contents" navigation, the main content and a footer. Headings run in order from one `h1`: the four parts are `h2`, each token group and each §4 entry is `h3`, and their subgroups are `h4`.
+- **Tokens only.** Every color, font size, space, radius, shadow, duration and easing is a §3 token (U2), and no `--color-tone-*` token is used (TOKEN-01). The page's CSS, in its `<style>` element and its `style` attributes, has no color literals; `transparent` and `currentColor` are keywords, not colors. Media queries use the breakpoint values of LAYOUT-02. Every other number is in this table:
+
+| Value | Properties | Why |
+|---|---|---|
+| `0` | any | Zero needs no unit and no token. |
+| `1px`, `-1px` | `width`, `height`, `margin` | The box that keeps visually hidden text readable to screen readers. |
+| `100vh` | `min-height`, `max-height` | Keeps the contents list within the window. |
+| `100%` | `width`, `max-width`, `grid-template-columns`, `transform` | The full size of the container or the element. |
+| `1fr` | `grid-template-columns`, `grid-template-rows` | A grid track that takes the space left; a disclosure expands from `0fr` to `1fr` (§3.8). |
+| `1` | `flex`, `grid-area`, `opacity`, `filter`, `transform` | One: the item that grows, the first grid line, fully opaque, fully gray in the grayscale samples, full scale. |
+| `2` | `-webkit-line-clamp`, `grid-column`, `min-height`, `max-height` | Two lines before truncation (TYPE-06), the second grid line, and a padding or border counted twice in a height. |
+| `3`, `10` | `min-height`, `max-height` | The question field grows from 3 to 10 lines (§4.2). |
+| `-1` | `margin`, `outline-offset` | `calc(-1 * var(…))` turns a token inward, as for the inside focus outline (COLOR-06). |
+| `0.3`, `-30%`, `-200%` | `transform` | The indeterminate progress bar's moving segment, 30% of the track (MOTION-04); the skip link waiting above the page until it has focus. |
+| `90deg` | `transform` | A disclosure's chevron turns to point down. |
+| any number from `0` to `1` | `--value` | A progress sample's value, as a fraction of the track. |
+
+- **Page properties.** Four custom properties are declared on the page, not in `tokens.css`, and each takes its value from a token or from a sample's data: `--series-color` and `--series-dash`, a series' color and dash, set by the `series-*` classes from the §4.6 series table; `--progress-color`, a progress bar's state color; and `--value`, a progress sample's value.
+- **Layout tokens on the page.** The sample sheet borrows layout tokens to size its own frame. These are page uses, not new roles; product code uses each token only for its §3.5 role.
+  - `--size-region-outline`: the contents column, the icon gallery's cells and the menu's minimum width.
+  - `--size-region-side`: the sample columns.
+  - `--size-region-detail-min`: the step-detail samples.
+  - `--size-app-bar`: the popover sample's height.
+  - The breakpoint tokens: the widths of the layout mocks.
+  - `--space-7` and `--space-2`: the progress and motion bars.
+- **Structure.** Landmarks: a header (`banner`) with the title and the theme control, a "Contents" navigation (`navigation`), the main content (`main`) and a footer (`contentinfo`). Headings run in order from one `h1`: the four parts are `h2`, each token group and each §4 entry is `h3`, and their subgroups are `h4`.
 - **Keyboard.** A skip link leads to the main content. Every control is a native element or follows the keyboard map of its §4 entry. Focus is always visible (COLOR-06); where a scroll container or a box that clips would cut the outline off, it is drawn inside the element's edge (D-060).
 - **Reflow.** At 320 CSS px the page does not scroll sideways; wide tables, code, charts and layout drawings scroll inside their own focusable containers (LAYOUT-03).
-- **Motion.** Nothing moves until you press a Play button, and loops start only from "Play loops" (MOTION-04). While the device asks for reduced motion, every duration is `0ms`, so samples change at once and the loop button is off with a note saying why (MOTION-03). Loops stop while the tab is hidden.
+- **Motion.** Only a few things move without a Play button, each over its motion token: disclosures expand and collapse, the Timing toast enters and leaves, and hover and pressed backgrounds fade. The motion samples move only when you press their Play buttons, and nothing loops until you press "Play loops" (MOTION-04). While the device asks for reduced motion, every duration is `0ms`, so samples change at once and the loop button is off with a note saying why (MOTION-03). Loops stop while the tab is hidden.
 
 ### 5.3 How the page is organized
 
@@ -2788,8 +2865,8 @@ After the header and the contents list, the main content has four parts, in the 
 |---|---|---|
 | About this page | What the page is, how samples are marked, and that the data is fictional. | §5 |
 | Tokens | **Color and contrast:** every color token with its value in each theme, then every pair of §3.2.8 with its sample and its ratio in each theme, from the generated block (§5.5). **Typography:** each type role with long labels, and truncation by kind (TYPE-06). **Numbers:** one sample per NUM rule. **Spacing and sizes**, **Radius and borders**, **Elevation** with the z-index order. **Dashes and markers:** each series' color, marker and dash on the base and the raised surface, and the highlight. **Motion:** one sample per duration and easing, each played by its own button, and the character's motion tokens as values only. **Timing:** a live tooltip, toast and copy confirmation. | §3 |
-| Shared parts | **Status indicator:** every session and step state of §1.6 and the four notice levels. **Interaction states:** each state of §1.6.3 on a control. **Icons:** every symbol of the sprite, and the status icons that are closest in shape side by side in grayscale (D-057). **Workspace layout:** S2 at both breakpoints and as one column. **Controls:** fields, checkboxes, tabs, a tooltip and a menu, and the dialog frame; buttons appear with the interaction states. | §4.0 |
-| Components | One section per entry from 4.1 to 4.10, with a sample of every state in its States table and of every variant. Charts are inline SVG drawn from small inline data, with the series colors, dashes and markers of §4.6; every chart with an "Other" group draws its dash (D-058). | §4.1–§4.10 |
+| Shared parts | **Status indicator:** every session and step state of §1.6 and the four notice levels. **Interaction states:** each state of §1.6.3 on a control. **Icons:** every symbol of the sprite, and the status icons that are closest in shape side by side in grayscale (D-057). **Workspace layout:** S2 at both breakpoints and as one column. **Controls:** the four kinds of button, fields and selects, checkboxes, tabs, a tooltip, a menu and the dialog frame, at rest; their interaction states are in the samples above. | §4.0 |
+| Components | One section per entry from 4.1 to 4.10, with a sample of every state in its States table and of every variant. Charts are inline SVG drawn from small inline data, with the series colors, dashes and markers of §4.6. Every chart with an "Other" group shows it (D-058): line charts draw its dash and ring marker, scatter plots its ring marker, and both name it; bar charts show it by its gray color and its label only. | §4.1–§4.10 |
 
 ### 5.4 How samples are marked
 
@@ -2797,29 +2874,89 @@ After the header and the contents list, the main content has four parts, in the 
 - **Attributes.** The figure carries `data-component`, one of the IDs in the §4.0 table, and `data-state`, a state from §1.6 or from the component's States table (D-056). When a component has variants, `data-variant` names the variant shown; a variant shown in its plain state has `data-state="default"`. In 4.10, each state figure holds both variants, each block marked with its own `data-variant` (D-061).
 - **Interaction states are drawn, not waited for.** Hover, pressed and focus samples use the classes `is-hover`, `is-pressed` and `is-focus`, which apply the same rules as the real states. The real controls on the page still respond to the pointer and the keyboard.
 - **Samples are static.** They are not live regions, do not move focus and do not trap it. The export dialog is drawn in place on its scrim, not as a modal. The live parts use the page's own live regions: one status region (STATUS-03), the toast region (§4.9), and in each chart the region that reads the active point while the plot has focus (§4.6).
-- **Live parts.** The theme control, the motion samples, tooltips, the toast, copy buttons, disclosures, tabs, and the charts' pointer and keyboard navigation work as §4 describes.
+- **Live parts.** The theme control, the motion samples, tooltips, the toast, copy buttons, disclosures, tabs, menus, and the charts' pointer and keyboard navigation work as §4 describes. The tablists and sort buttons of the interaction-state samples are drawn, not wired.
+- **Groups, not regions.** On the sample sheet, scroll containers, code cells, upload areas, fix displays and the agent status are `role="group"` instead of `region`, so the sheet does not carry dozens of landmarks. The product uses `region` as §4 says. The report sample's outline is a list under a "Contents" heading, not a second navigation landmark.
 
 ### 5.5 Generated and computed values
 
 - **Contrast block.** The color table and the contrast pairs sit between `<!-- generated:preview-contrast -->` markers. `python3 -I scripts/check_tokens.py --write` fills them from `tokens.css` and §3, as it fills the tables in this document; without `--write`, the script fails while the block is out of date. Ratios are never typed by hand. Tone tokens are painted through the first token that points to them (TOKEN-01).
 - **Token values.** Values shown next to token names, such as "0.75rem" or "200ms", are read from `tokens.css` in the browser and follow the active theme and reduced motion.
-- **Charts.** Each chart reads its data from a JSON block inside its card. Axis labels follow NUM-08, values in tooltips show their unit, and each chart has its text summary and its data table (CHART rules, §4.6).
+- **Charts.** Each chart reads its data from a JSON block inside its card. Axis labels follow NUM-08, values in tooltips and summaries show their unit, the data table names it in its headers, "Copy" puts the raw data on the clipboard, and each chart has its text summary and its data table (CHART rules, §4.6).
 - Everything else on the page is plain HTML, edited by hand. If the page and this document disagree, this document wins (D-006): fix the page, or record a decision and change the document first.
 
 ### 5.6 What the page does not show
 
-- **The character.** No character asset exists yet (Q15), so none is drawn or loaded. In 4.10 a dashed box labelled "Still image" marks where each state's still image goes, beside the text that carries the state (AGENT-01). Q17 asks whether this stand-in is acceptable.
-- **Other scripts.** Text samples use English and accented Latin, such as "Zürich", "São Paulo" and "Łódź", and no other scripts (D-063). U7 still asks screens to be tested with data in more than one script. Q16 asks whether the preview should show them.
-- **Exported and printed reports.** The report is shown as S3 shows it in the app. The exported file and the print stylesheet (§4.8) are not rendered.
+- **The character.** No character asset exists yet: it is made in the data agent project (Q15), so none is drawn or loaded. In 4.10 a dashed box labelled "Still image" marks where each state's still image will go, beside the text that carries the state (AGENT-01). The box exists on this sample sheet only. The product shows the text alone until the still images exist (§4.10), so MOTION-08 is unchanged (D-065).
+- **Other scripts.** Text samples use English and accented Latin, such as "Zürich", "São Paulo" and "Łódź", like every file in this repository (D-063, D-064). Instead, the checks confirm in code that the page is ready for data in other scripts: every column name and text value in the table and chart samples carries `dir="auto"`, the script writes the data text of tables and chart labels only through a function that sets it, and the CSS uses logical properties (TYPE-07, §6). U7 still asks product screens to be tested with data in more than one script.
+- **Exported and printed reports.** The report is shown as S3 shows it in the app. The `exported` and `printed` variants of §4.8, the exported file and the print stylesheet, are not rendered; the §4.0 table lists them as not in the preview. The report sample's outline is a list under a "Contents" heading, not the `<nav>` of §4.8, so that the page keeps one navigation landmark.
+- **Chart menus.** A chart's "More" button does not open its menu; menus are shown under Controls (§4.0.4).
+- **Chart cases without a sample.** Negative values on a value axis, a value axis that does not start at zero, a diverging heatmap around a named midpoint, and a vertical bar chart of one series. §4.6 still defines each of them.
 - **Long tables.** The full-table variant shows 12 rows; virtual scrolling beyond 1,000 rows (§4.5) is not shown.
 
 ---
 
 ## 6. Verification
 
-> **TODO (stage 5).**
+This section explains how DESIGN.md, `tokens.css` and `preview.html` are checked against each other. It covers what a script checks and what a person must still check. When a check fails, fix DESIGN.md first, then `tokens.css` or the page. A change to a rule is recorded in DECISIONS.md.
 
-How the document and the preview are checked against each other. Since stage 2, `scripts/check_tokens.py` recomputes the contrast ratios and color-vision results and compares `tokens.css` with §3; stage 5 adds checks that every state listed in §4 is present in the preview. Findings and fixes are recorded in DECISIONS.md.
+### 6.1 Commands
+
+One command runs every check. The scripts use the Python standard library only. `-I` keeps Python from importing anything from the current folder or the environment.
+
+| Command | What it does | Exit status |
+|---|---|---|
+| `python3 -I scripts/check_tokens.py` | Runs checks 1 to 11 and a to g, and prints the generated tables. | 0 when every check passes, 1 when one fails |
+| `python3 -I scripts/check_tokens.py --write` | Replaces the generated tables in §3 and §4.0.2 and the contrast block in `preview.html`, then runs every check. | As above |
+| `python3 -I scripts/check_tokens.py --self-test` | Confirms that the color math and the icon rasterizer reproduce known values. Then runs each of checks a to g on a copy of a file broken on purpose for that check, held in memory and never written to disk. Each check must fail on its copy. | 0 when every check fails on its copy, 2 when one does not |
+
+Each failure names the file, the place (a line or a section) and, in square brackets, the rule it enforces.
+
+When to run them:
+- After changing a token, a state, an icon or §4: change DESIGN.md first, then `tokens.css`. Then run `--write`, then the plain command, and commit only when it exits 0 (Appendix B).
+- After changing `preview.html`: run the plain command.
+- After changing a check: run `--self-test` as well.
+
+`scripts/check_tokens.py` holds checks 1 to 11. It loads `scripts/check_preview.py`, which holds checks a to g (D-068). Neither script is run in any other way.
+
+### 6.2 What the checks cover
+
+| Check | What it confirms | Rules |
+|---|---|---|
+| 1 Values | Every token in `tokens.css` is in a §3 table with the same light, dark and reduced-motion value, and every table row is in `tokens.css`. Every token the document names exists. | §3.1, U2 |
+| 2 Contrast | Every required pair meets its minimum in both themes; ratios are truncated, never rounded up. | §3.2.8 |
+| 3 Color vision | The categorical palette and "Other" stay apart under simulated protanopia, deuteranopia and tritanopia. | §3.2.6, COLOR-13 |
+| 4 Scales | Sequential and diverging steps change monotonically in lightness, also under simulation, and each step has a label color that reaches 4.5:1. | COLOR-14, COLOR-16 |
+| 5 Tables | The generated tables in DESIGN.md match what the script computes. | §3 |
+| 6 Rules | Every rule has a known prefix, a unique ID, and a Good and a Bad example with a "Why". | §0.1 |
+| 7 Components | Each §4 entry has its ten parts in order. Every state in a States table exists in §1.6 under its kind and belongs to one component. | U5, §4 |
+| 8 Status indicator | Every session and step state appears once, with its own color token, its tone, an icon that exists and its §1.6.1 label. | STATUS-01, STATUS-02 |
+| 9 Icons | The sprite follows the drawing rules. Every icon §4 names exists. Any two status icons, and any two chart markers, differ in at least 15% of their ink. | ICON-01, §4.0.2 |
+| 10 Raw values and layout | §4 has no raw colors, and no lengths or durations outside breakpoint media queries. Step detail keeps its minimum width at both breakpoints. | U2, LAYOUT-01 |
+| 11 Preview contrast | The page's generated contrast block matches the computed ratios. | §5.5 |
+| a Coverage | Every component, state and variant in the §4.0 Component IDs table has a sample. Every sample's component, state and variant is defined there. Each caption names its sample's attributes. | U5, §5.4, D-067 |
+| b Tokens only | The page's CSS has no color literals and no numbers outside the §5.2 exceptions table. Every `var()` is a token or a page property listed in §5.2. No `--color-tone-*` token is used. | U2, TOKEN-01, §5.2 |
+| c Self-contained | `tokens.css` is the only file the page loads, the only URL is the SVG namespace, and the script uses no network or storage API. | §5.1 |
+| d Structure | Ids are unique, every id reference resolves, headings start at one h1 and never skip a level, the §5.2 landmarks exist, and the skip link comes first. | §5.2 |
+| e Direction | Column names and text values in table and chart samples carry `dir="auto"`, and number cells do not. The script writes text only through `dataText()` and `uiText()`, and `dataText()` sets `dir="auto"`. SVG data text takes `unicode-bidi: plaintext`. The CSS uses logical properties. | TYPE-07, D-066 |
+| f Motion | Every transition and animation takes its duration and easing from motion tokens, and reduced motion sets each of those durations to 0ms. | MOTION-01, MOTION-03 |
+| g Cross-references | Every rule ID, token, D-number, Q-number and § number cited in DESIGN.md, DECISIONS.md, CLAUDE.md and README.md exists. | §0.1 |
+
+### 6.3 What still needs a person
+
+The checks read files and run no browser. They confirm that the page has the right attributes, tokens and states. They cannot confirm that it looks, reads, sounds and behaves right. Before a release, and after any change to a component, a person checks the following in `preview.html` and in the product. A screen also gets the checks of Appendix B.
+
+- **Screen readers.** Use at least one screen reader on each desktop platform the product supports, such as VoiceOver and NVDA. Every control's name is heard (CONTROL-02), and each state change is announced once (STATUS-03). Tables, a chart's summary and its data table read in a sensible order (CHART-04), and icons are silent (§4.0.2).
+- **Reduced motion.** Turn on the system setting and reload. Nothing moves, an indeterminate bar stands still, and the character shows a still image (MOTION-03, MOTION-08). Check f confirms only that the durations are zero.
+- **Pause.** In the product, the one pause control stops every loop (AGENT-02, MOTION-05). The preview's pause samples show the states only.
+- **Keyboard.** Every action works from the keyboard map of its §4 entry. Focus is always visible and never clipped, and it never moves on its own (P4, COLOR-06).
+- **Both themes, by eye.** Compare each sample with its States row, word for word, in the light and the dark theme (U6, STATUS-02). A check confirms that the state exists, not that it looks right.
+- **Zoom and width.** At 200% zoom and at 320 CSS px, the page itself never scrolls sideways. Wide tables, code and charts scroll inside their own containers (LAYOUT-03). No check measures layout.
+- **Data in other scripts.** Check e confirms the attributes. Whether right-to-left and other scripts display correctly is seen only with such data in the product (U7, TYPE-07). In the page's script, a person also checks that each text goes through the right helper: data through `dataText()`, interface words and formatted numbers through `uiText()`.
+- **Charts drawn by the script.** Ticks, K/M/B notation, direct labels ("Other" included), summaries, hit areas and the order of the arrow keys are computed when the page runs, so the checks never see them. Check them by eye and by keyboard in each chart sample (§4.6, NUM-08).
+- **The plot and the arrow keys.** A chart's plot is a focusable image that takes the arrow keys. Test with each screen reader that the keys reach the plot, in browse mode as well as focus mode, and that each key announces the active point once (§4.6).
+- **Positions set by the script.** The page places tooltips with `left` and `top` from the target's box. These are screen coordinates, the same in either direction, and outside check e. Check by eye that a tooltip stays next to its target and inside the window.
+- **Exported and printed reports.** These are not in the preview (§5.6). Check them in the product: the report opens offline, reflows from 360 CSS px, and prints in grayscale with every series apart (EXPORT-02 to EXPORT-04).
+- **The character.** When the still images and the model arrive, they are checked against §3.8.1 and §4.10 (AGENT-04). Until then the product shows the text alone (D-065).
 
 ---
 
@@ -2834,7 +2971,8 @@ How the document and the preview are checked against each other. Since stage 2, 
 | Run | Executing the steps in order. **Rerun:** executing a step and the steps after it again. |
 | Attempt | One execution of a step's code. Attempt 1 is the original; each auto-fix makes a new attempt. |
 | Auto-fix | The agent changing a failed step's code and running it again without being asked. |
-| Fix record | What an auto-fix leaves behind: the error, the code change (diff), the reason and the attempt count. |
+| Retry | Two meanings. As a count, an attempt after a failed one: "Fixed · after 1 retry" means attempt 2 succeeded (§4.0.1). As an action, the user's "Retry" on a step in `error`, which runs the step again with a new count of three attempts (§4.7, D-053). |
+| Fix record | What an auto-fix leaves behind: the error, the code change (diff), the reason and the attempt count. The fix display shows it (§4.7). |
 | Output | What a step produces: a table, a chart, text or a single value. Also called a result. |
 | Report | A document assembled from outputs and explanations, for people who do not use the app. Exported as one self-contained HTML file. |
 | Notebook | The `.ipynb` export of the steps' code and outputs. |
@@ -2846,7 +2984,7 @@ How the document and the preview are checked against each other. Since stage 2, 
 
 ## Appendix B — Screen checklist
 
-Go through this before delivering any screen. Items that point at a TODO section apply once that section is written.
+Go through this before delivering any screen. §6.3 lists what a person checks on top of it.
 
 - [ ] Only tokens; no raw values (U2). Only role, state and notice tokens, never `--color-tone-*` (TOKEN-01). Every `DESIGN-GAP` is listed in your reply (U3).
 - [ ] Every state in each component's §4 entry is built (U5), each with its visual and its text; lifecycle states use the status indicator's icon, label and color from §4.0.1 (P3, STATUS-01, STATUS-02).
@@ -2855,7 +2993,7 @@ Go through this before delivering any screen. Items that point at a TODO section
 - [ ] The light and the dark theme both work, including agent-generated charts (U6).
 - [ ] Contrast: text ≥ 4.5:1 at every size; control boundaries, icons and focus indicators ≥ 3:1 (§3.2.8). Text inside data marks uses the step's label token (COLOR-16).
 - [ ] Status colors only for states and notices; never for negative numbers or series (COLOR-09).
-- [ ] Charts: at most seven named series plus "Other", in fixed order; legend and labels in text colors (COLOR-11 to COLOR-13). Every series has its marker and, for lines, its dash, always drawn; marks are never below `--size-chart-line` and `--size-chart-marker`; one value axis; a data table and a text summary (CHART-01 to CHART-05).
+- [ ] Charts: at most seven named series plus "Other", in fixed order; legend and labels in text colors (COLOR-11 to COLOR-13). Every series has the second cue its chart type gives it in §4.6 (marker, dash, label or position), always drawn; marks are never below `--size-chart-line` and `--size-chart-marker`; one value axis; a data table and a text summary (CHART-01 to CHART-05).
 - [ ] Every action works with the keyboard as in the component's keyboard map; focus is always visible, drawn inside the element's edge where a scroll container or a box that clips would cut it off, and never moves without a user action (P4, COLOR-06).
 - [ ] One visually hidden status live region per screen announces state changes once; status indicators and timers are not live regions (STATUS-03). Only the `needs-input` notification interrupts (NOTIFY-01).
 - [ ] Nothing that must be read disappears on a timer; toasts only confirm the user's own actions (TIME-01, NOTIFY-02).
@@ -2867,9 +3005,12 @@ Go through this before delivering any screen. Items that point at a TODO section
 - [ ] An exported report opens offline, reflows from 360 CSS px, and prints in grayscale with every series told apart (EXPORT-02 to EXPORT-04).
 - [ ] Compared with `preview.html` in both themes: each component on the screen looks and behaves like its sample, state by state (§5).
 - [ ] If you changed a token, a state, an icon or §4: DESIGN.md changed first, `python3 -I scripts/check_tokens.py --write` refreshed the generated tables and the preview's contrast block, and `python3 -I scripts/check_tokens.py` exits 0.
+- [ ] Checked by a person as §6.3 lists: a screen reader, reduced motion, the keyboard, both themes by eye, and 200% zoom.
 - [ ] Your reply names the rule IDs you followed and any you could not (U9).
 
 ## Appendix C — Open questions
+
+Every question is answered. Where part of one stays open outside the first version or this repository, its status names who owns it and where.
 
 | ID | Question | Affects | Needed by | Status |
 |---|---|---|---|---|
@@ -2886,7 +3027,8 @@ Go through this before delivering any screen. Items that point at a TODO section
 | Q11 | Two readings of the file limits: is "MB" 1,000,000 bytes, and do the row and column limits apply to each sheet rather than to the whole workbook? | §4.1, D-037 | Stage 4 | Answered 2026-12-18: yes to both; the 100 MB limit applies to the whole file. D-051 |
 | Q12 | Should the exported report follow the reader's light or dark preference, or always open in the light theme? | §4.8, D-038 | Stage 4 | Answered 2026-12-18: it follows the reader's preference and always prints with the grayscale print stylesheet. D-052 |
 | Q13 | When the user presses "Retry" on a step in `error`, does the agent get three new attempts, or only one? | §4.7, D-035 | Stage 4 | Answered 2026-12-18: a new run of the step with three attempts: the original and up to two fixes. D-053 |
-| Q14 | Should a later version add browser system notifications or sound for `needs-input` and finished runs? | §4.9, D-046 | After the first version | Answered for the first version 2026-12-18: neither. Open for a later version. D-054 |
-| Q15 | Who approves the character's form and art direction in the data agent project, and against which brief? | §4.10, D-048 | Before the asset is made | Answered 2026-12-18: the project owner approves, against §3.8.1, §4.10 and D-048. The design itself stays open in the data agent project. D-055 |
-| Q16 | U7 asks for testing with data in more than one script, but the preview's text is accented Latin only (D-063). Should the preview also show right-to-left and other scripts? | §5, U7, TYPE-07 | Stage 5 | Open |
-| Q17 | Until the character's still images exist, the preview marks their place with a dashed box labelled "Still image". MOTION-08 calls an empty box a mistake in the product. Is this stand-in acceptable in the preview, or should 4.10 show only the text until the images exist? | §4.10, §5, MOTION-08 | Stage 5 | Open |
+| Q14 | Should a later version add browser system notifications or sound for `needs-input` and finished runs? | §4.9, D-046 | After the first version | Answered for the first version 2026-12-18: neither. D-054. Owned by a later version of this document, which may add them. |
+| Q15 | Who approves the character's form and art direction in the data agent project, and against which brief? | §4.10, D-048 | Before the asset is made | Answered 2026-12-18: the project owner approves, against §3.8.1, §4.10 and D-048. D-055. The character's design is owned by the data agent project, where it is made. |
+| Q16 | U7 asks for testing with data in more than one script, but the preview's text is accented Latin only (D-063). Should the preview also show right-to-left and other scripts? | §5, U7, TYPE-07 | Stage 5 | Answered 2026-12-18: no. The preview stays in English and accented Latin; the checks confirm in code that it is ready for other scripts (TYPE-07, check e of §6). D-064 |
+| Q17 | Until the character's still images exist, the preview marks their place with a dashed box labelled "Still image". MOTION-08 calls an empty box a mistake in the product. Is this stand-in acceptable in the preview, or should 4.10 show only the text until the images exist? | §4.10, §5, MOTION-08 | Stage 5 | Answered 2026-12-18: keep the box, in the preview only. The product shows the text alone until the still images exist, and MOTION-08 stays as it is. D-065 |
+| Q18 | Should the product design for the OS increased-contrast setting and forced-colors mode, beyond the contrast minimums of §3.2.8? | §1.3, §3.2 | Before the product ships | Answered for the first version 2026-12-18: no; the product follows the reduced-motion setting, and its contrast already meets §3.2.8. D-071. Owned by a later version of this document, which may design for them. |
