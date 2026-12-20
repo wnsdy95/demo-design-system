@@ -466,7 +466,7 @@ The accent is indigo (D-024). No status color is indigo, so the accent always me
 - **Good:** "See step 3", underlined, inside an explanation.
 - **Bad:** A link shown by color alone that underlines only on hover. *Why:* color alone separates it from the text around it (WCAG 1.4.1), and keyboard users never see the hover.
 
-**COLOR-06 — Focus is always visible.** Every focusable element MUST show, on `:focus-visible`, `outline: var(--outline-width-focus) solid var(--color-focus-ring)` with `outline-offset: var(--outline-offset-focus)`. Where a scroll container or another box that clips its content would cut the outline off, the element MUST draw it inside its edge instead, with `outline-offset: calc(-1 * var(--outline-width-focus))`: rows in a scrolling list, a chart's plot in its scroll container, header sort buttons in a table's scroll container, and a scroll container inside a card that clips (D-060).
+**COLOR-06 — Focus is always visible.** Every focusable element MUST show, on `:focus-visible`, `outline: var(--outline-width-focus) solid var(--color-focus-ring)` with `outline-offset: var(--outline-offset-focus)`. Where a scroll container or another box that clips its content would cut the outline off, the element MUST draw it inside its edge instead, with `outline-offset: calc(-1 * var(--outline-width-focus))`: rows in a scrolling list, header sort buttons in a table's scroll container, and a scroll container inside a card that clips (D-060). Nothing may cover the outline, and it may not cross text: around a container with sticky cells it is drawn above them, and a chart's plot shows it around its scroll container, clear of the axis labels (D-074).
 - **Good:** A focused step row shows the 2 px indigo outline inside its edges, even while it is also selected.
 - **Bad:** `:focus { outline: none; }` with a background change only. *Why:* the hover background is only 1.07:1 against the step list's surface; keyboard users lose their place (WCAG 2.4.7).
 
@@ -2010,7 +2010,7 @@ Editing:
 | `fixing` | step | Attempt tabs appear; the current attempt's tab is selected | "Attempt 2 · running" |
 | `fixed` | step | Attempt tabs; the succeeding attempt is selected | "Attempt 1 · failed", "Attempt 2 · succeeded" |
 | `error` | step | Attempt tabs; the last attempt is selected | "Attempt 3 · failed" |
-| `editing` | component | The code becomes editable, with the hint and Save and Cancel | "Editing step 3" |
+| `editing` | component | The code becomes editable, with the hint and Save and Cancel | "Editing step 2" |
 | `copied` | component | `icon-check` and "Copied" on the copy button | "Copied" |
 | `hover` | interaction | On buttons and tabs only | — |
 | `focus-visible` | interaction | On buttons, tabs, the scroll container and the editor | — |
@@ -2095,7 +2095,7 @@ Editing:
 | Card | `--color-surface-base`; `--border-width-default` border in `--color-border-subtle`; `--radius-container`; no inner radius (RADIUS-01) |
 | Title | Section type, `--color-text-primary` |
 | Provenance | Caption type, `--color-text-secondary`; "Step 3" as a link in `--color-accent-text` (COLOR-05) |
-| Header row | `--color-surface-subtle`; label type, `--color-text-primary`; headers wrap to 2 lines, then "…" (TYPE-06); sticky at `--z-sticky` inside the scroll container |
+| Header row | `--color-surface-subtle`; label type, `--color-text-primary`; headers wrap to 2 lines, then "…" (TYPE-06), which stays visible in a right-aligned header too; sticky at `--z-sticky` inside the scroll container |
 | Sort indicator | `icon-sort-ascending` or `icon-sort-descending` at `--size-icon`, `--color-text-secondary` |
 | Header sort button | Covers the header cell; hover `--color-surface-hover`, pressed `--color-surface-pressed`, changing over `--motion-duration-feedback` with `--motion-easing-standard`; never the accent color; focus outline inside the cell (COLOR-06) |
 | Cells | Body type, `--color-text-primary`; padding `--space-2` block, `--space-3` inline; numbers right-aligned in tabular figures |
@@ -2119,7 +2119,7 @@ Editing:
 | `stale` | step | The table stays; an outdated notice above it | "Outdated: step 2 changed. This table will be replaced when step 3 reruns." |
 | `sorted` | component | The sorted header shows its sort icon; `aria-sort` | "Sorted by Region, ascending" |
 | `no-rows` | component | The header row and one line in place of rows | "The result has no rows." |
-| `focus-visible` | interaction | On the scroll container, header sort buttons and truncated cells | — |
+| `focus-visible` | interaction | On the scroll container, above its sticky cells (COLOR-06); on header sort buttons and truncated cells | — |
 | `hover` | interaction | Header sort buttons only; rows do not change on hover (CONTROL-03) | — |
 
 **Behavior.**
@@ -2258,7 +2258,7 @@ A highlighted series (COLOR-15) keeps its marker and dash and takes `--color-dat
 | `point-active` | component | Crosshair (line) or the active mark's ring in `--color-text-primary` (bar, scatter, heatmap); on a stacked bar the whole bar is active and the ring goes around all its segments; tooltip | The tooltip's values; on a stacked bar, every segment and the total |
 | `data-open` | component | "Show data" expanded into a result table below the plot | "Hide data (24 rows)": the row count stays |
 | `no-points` | component | Axes without marks and one line in the plot's middle | "Nothing to plot: the result has no rows." |
-| `focus-visible` | interaction | Focus outline inside the plot's edge, since the plot scrolls in its own container (COLOR-06); the active point as in `point-active` | — |
+| `focus-visible` | interaction | Focus outline around the plot's scroll container, clear of the axis labels (COLOR-06); the active point as in `point-active` | — |
 | `hover` | interaction | `point-active` follows the pointer | — |
 
 **Behavior.**
@@ -2839,7 +2839,7 @@ The page is built by the rules it shows.
 | `1` | `flex`, `grid-area`, `opacity`, `filter`, `transform` | One: the item that grows, the first grid line, fully opaque, fully gray in the grayscale samples, full scale. |
 | `2` | `-webkit-line-clamp`, `grid-column`, `min-height`, `max-height` | Two lines before truncation (TYPE-06), the second grid line, and a padding or border counted twice in a height. |
 | `3`, `10` | `min-height`, `max-height` | The question field grows from 3 to 10 lines (§4.2). |
-| `-1` | `margin`, `outline-offset` | `calc(-1 * var(…))` turns a token inward, as for the inside focus outline (COLOR-06). |
+| `-1` | `margin`, `margin-inline-end`, `outline-offset` | `calc(-1 * var(…))` turns a token inward or outward: the inside focus outline (COLOR-06), and the "…" of a right-aligned header, which hangs in the cell's padding (§4.5). |
 | `0.3`, `-30%`, `-200%` | `transform` | The indeterminate progress bar's moving segment, 30% of the track (MOTION-04); the skip link waiting above the page until it has focus. |
 | `90deg` | `transform` | A disclosure's chevron turns to point down. |
 | any number from `0` to `1` | `--value` | A progress sample's value, as a fraction of the track. |
@@ -2936,7 +2936,7 @@ When to run them:
 | a Coverage | Every component, state and variant in the §4.0 Component IDs table has a sample. Every sample's component, state and variant is defined there. Each caption names its sample's attributes. | U5, §5.4, D-067 |
 | b Tokens only | The page's CSS has no color literals and no numbers outside the §5.2 exceptions table. Every `var()` is a token or a page property listed in §5.2. No `--color-tone-*` token is used. | U2, TOKEN-01, §5.2 |
 | c Self-contained | `tokens.css` is the only file the page loads, the only URL is the SVG namespace, and the script uses no network or storage API. | §5.1 |
-| d Structure | Ids are unique, every id reference resolves, headings start at one h1 and never skip a level, the §5.2 landmarks exist, and the skip link comes first. | §5.2 |
+| d Structure | Ids are unique, every id reference resolves, headings start at one h1 and never skip a level, the §5.2 landmarks exist, and the skip link comes first. In code cells, each numbered line has a row of its own, and a cell names one step. | §5.2, CODE-01, §4.4 |
 | e Direction | Column names and text values in table and chart samples carry `dir="auto"`, and number cells do not. The script writes text only through `dataText()` and `uiText()`, and `dataText()` sets `dir="auto"`. SVG data text takes `unicode-bidi: plaintext`. The CSS uses logical properties. | TYPE-07, D-066 |
 | f Motion | Every transition and animation takes its duration and easing from motion tokens, and reduced motion sets each of those durations to 0ms. | MOTION-01, MOTION-03 |
 | g Cross-references | Every rule ID, token, D-number, Q-number and § number cited in DESIGN.md, DECISIONS.md, CLAUDE.md and README.md exists. | §0.1 |
@@ -2949,7 +2949,7 @@ The checks read files and run no browser. They confirm that the page has the rig
 - **Reduced motion.** Turn on the system setting and reload. Nothing moves, an indeterminate bar stands still, and the character shows a still image (MOTION-03, MOTION-08). Check f confirms only that the durations are zero.
 - **Pause.** In the product, the one pause control stops every loop (AGENT-02, MOTION-05). The preview's pause samples show the states only.
 - **Keyboard.** Every action works from the keyboard map of its §4 entry. Focus is always visible and never clipped, and it never moves on its own (P4, COLOR-06).
-- **Both themes, by eye.** Compare each sample with its States row, word for word, in the light and the dark theme (U6, STATUS-02). A check confirms that the state exists, not that it looks right.
+- **Both themes, by eye.** Compare each sample with its States row, word for word, in the light and the dark theme (U6, STATUS-02). Scroll through the whole page in each theme, chosen with the page's own Theme menu. A check confirms that the state exists, not that it looks right (D-074).
 - **Zoom and width.** At 200% zoom and at 320 CSS px, the page itself never scrolls sideways. Wide tables, code and charts scroll inside their own containers (LAYOUT-03). No check measures layout.
 - **Data in other scripts.** Check e confirms the attributes. Whether right-to-left and other scripts display correctly is seen only with such data in the product (U7, TYPE-07). In the page's script, a person also checks that each text goes through the right helper: data through `dataText()`, interface words and formatted numbers through `uiText()`.
 - **Charts drawn by the script.** Ticks, K/M/B notation, direct labels ("Other" included), summaries, hit areas and the order of the arrow keys are computed when the page runs, so the checks never see them. Check them by eye and by keyboard in each chart sample (§4.6, NUM-08).

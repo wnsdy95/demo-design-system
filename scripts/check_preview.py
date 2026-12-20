@@ -579,6 +579,48 @@ def focusable(n):
     return n.tag in FOCUSABLE and n.get("disabled") is None
 
 
+def matches(node, selector):
+    """Whether a selector of tags, classes, child and descendant combinators selects a node. Anything else is no match."""
+    parts = re.findall(r">|[^\s>]+", selector)
+    if not parts or not all(p == ">" or re.fullmatch(r"[a-z][a-z0-9]*(?:\.[\w-]+)*|(?:\.[\w-]+)+", p) for p in parts):
+        return False
+
+    def fits(n, compound):
+        tag, *classes = compound.split(".")
+        return (not tag or n.tag == tag) and set(classes) <= set(n.classes())
+
+    def climb(n, rest):
+        if not rest:
+            return True
+        if rest[-1] == ">":
+            return n.parent is not None and fits(n.parent, rest[-2]) and climb(n.parent, rest[:-2])
+        return any(fits(a, rest[-1]) and climb(a, rest[:-1]) for a in n.ancestors())
+
+    return fits(node, parts[-1]) and climb(node, parts[:-1])
+
+
+STEP_NAMED = re.compile(r"\b(?:Code for|Edit|Editing) step (\d+)|\bstep_(\d+)\.py")
+
+
+def check_code_cells(ctx):
+    """Each code line has a row of its own, and a cell names one step."""
+    out = []
+    grids = [s.strip() for d in ctx.decls if d.prop == "display" and d.value == "grid" for s in split_top(d.selector)]
+    for holder in {id(n.parent): n.parent for n in ctx.page.nodes if "ln" in n.classes()}.values():
+        if not any(matches(holder, s) for s in grids):
+            out.append(f"{PAGE} line {holder.line}: <{holder.tag}> holds numbered code lines but no rule makes it a grid, so they run together on one line [CODE-01]")
+    for figure in ctx.page.nodes:
+        if figure.tag != "figure" or figure.get("data-component") != "code-cell":
+            continue
+        named = set()
+        for n in figure.walk():
+            for text in [n.get("aria-label") or "", n.get("data-tooltip") or ""] + [c for c in n.children if isinstance(c, str)]:
+                named |= {a or b for a, b in STEP_NAMED.findall(text)}
+        if len(named) > 1:
+            out.append(f"{PAGE} line {figure.line}: the code cell names steps {', '.join(sorted(named))}; one cell shows one step's code [§4.4]")
+    return out
+
+
 def check_structure(ctx):
     out, page = [], ctx.page
     for line, message in page.errors:
@@ -627,7 +669,7 @@ def check_structure(ctx):
     first = next((n for n in page.nodes if focusable(n)), None)
     if main is None or first is None or first.tag != "a" or first.get("href") != "#" + (main.get("id") or ""):
         out.append(f"{PAGE}: the first focusable element must be a skip link to the main landmark [§5.2]")
-    return out
+    return out + check_code_cells(ctx)
 
 
 # ---------------------------------------------------------------- e. direction
@@ -876,6 +918,8 @@ SELF_TEST = [
     ("d", PAGE, "a skipped heading level", _insert_after('<h2 id="about">About this page</h2>', "<h4>Skipped</h4>")),
     ("d", PAGE, "the main landmark removed", lambda t: t.replace('<main id="main" tabindex="-1">', '<div id="main" tabindex="-1">', 1).replace("</main>", "</div>", 1)),
     ("d", PAGE, "an icon that is not in the sprite", _replace('<use href="#icon-copy"/>', '<use href="#icon-nope"/>')),
+    ("d", PAGE, "code lines that are no longer a grid", _replace(".code-lines > code { display: grid;", ".code-lines { display: grid;")),
+    ("d", PAGE, "a code cell that names two steps", _replace('aria-label="Edit step 2"', 'aria-label="Edit step 3"')),
     ("e", PAGE, "a text cell without dir=auto", _replace('<td dir="auto">Zürich</td>', "<td>Zürich</td>")),
     ("e", PAGE, "a number cell with dir=auto", _replace('<td class="n">12,480</td>', '<td class="n" dir="auto">12,480</td>')),
     ("e", PAGE, "a numeric header with dir=auto on its cell", _replace('<th scope="col" class="n"><span dir="auto">Revenue (USD)</span></th>', '<th scope="col" class="n" dir="auto">Revenue (USD)</th>')),

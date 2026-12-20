@@ -81,6 +81,7 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 | D-071 | 2026-12-18 | The first version does not design for increased-contrast or forced-colors modes (Q18) | Accepted |
 | D-072 | 2026-12-18 | Read-through of §4.0–§4.5: notices, menus, toggles, sorting and the samples made to agree | Accepted |
 | D-073 | 2026-12-18 | Read-through of §4.6–§5: chart behavior, fix display labels, toggles and the report made to agree | Accepted |
+| D-074 | 2026-12-20 | Looking at the rendered page: focus outlines are never covered and never cross text; two checks for code cells | Accepted |
 
 ---
 
@@ -941,3 +942,24 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
   - three wordings of the outdated notice.
 
   Each fix follows the rule that the rest of the document already applied. Where the document was silent, as with stacked bars and heatmap keys, it now says what the page does.
+
+## D-074 — Looking at the rendered page: focus outlines are never covered and never cross text; two checks for code cells
+
+- **Date:** 2026-12-20 · **Stage:** 5 · **Status:** Accepted · Changes COLOR-06, §4.4, §4.5, §4.6, §5.2 and §6; replaces the part of D-060 about a chart's plot
+- **Decision:**
+  - **Focus (COLOR-06).** Nothing covers a focus outline, and it crosses no text.
+    - A table's scroll container has sticky cells, so its outline is drawn above them.
+    - A chart's plot shows its outline around the plot's scroll container, not inside the plot's edge.
+  - **Headers (§4.5).** The "…" of a truncated header stays visible in a right-aligned header.
+  - **Code cells (§4.4).** A cell names one step everywhere: "Code for step 2", "Edit step 2", "Editing step 2", `step_2.py`.
+  - **Checks.** Check d now confirms that each numbered code line has a row of its own, and that a code cell names one step. Both have a self-test case. §6.3 asks a person to scroll through the whole page in each theme.
+  - **The page.**
+    - Code lines are on separate rows again.
+    - The export dialog has a gap under its title.
+    - The compact agent status has its label and caption on one baseline.
+    - The narrow app bar keeps its buttons in one row and cuts the session name in the middle (TYPE-06).
+    - The Ask and Queue buttons stay at the end of their row.
+    - A chart redrawn with its tooltip open keeps its full width.
+    - The sheet menu stays inside its card at 320 px.
+    - "About this page" says what moves without a Play button, as §5.2 does.
+- **Reason:** Every check passed while every code cell drew all its code on one line, in stage 4 and again at the first push of stage 5. The checks read files and cannot see a layout, and nobody had looked at the whole rendered page. Looking at it found the problems above. Two of them can be checked in the files, so they are. The others are layout, which §6.3 leaves to a person. An outline drawn inside the plot's edge ran through the axis labels, and sticky cells hid most of the outline on a wide table, so a keyboard user could not see what had focus.
