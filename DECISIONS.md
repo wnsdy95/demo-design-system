@@ -82,6 +82,7 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 | D-072 | 2026-12-18 | Read-through of §4.0–§4.5: notices, menus, toggles, sorting and the samples made to agree | Accepted |
 | D-073 | 2026-12-18 | Read-through of §4.6–§5: chart behavior, fix display labels, toggles and the report made to agree | Accepted |
 | D-074 | 2026-12-20 | Looking at the rendered page: focus outlines are never covered and never cross text; two checks for code cells | Accepted |
+| D-075 | 2026-12-20 | DESIGN.md is version 1.0 | Accepted |
 
 ---
 
@@ -826,12 +827,14 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 
   The error notice holds the "Edit step" and "Retry" buttons (§4.7), and an upload error holds the encoding select (§4.1). So real controls failed WCAG 1.4.11. `#808892` is the lightest step of the same gray that clears 3:1 on all of them: 3.09:1 on selection, 3.11:1 on hover and the error notice. Against the base surface it is 3.58:1.
 - **Alternatives considered:** Extending CONTROL-03 to notice and selection backgrounds, and moving the error notice's actions outside it. Not chosen: it changes §4.7's layout, and a checkbox in a selected row would still fail. Darkening the border fixes every case at once, and the checks now hold it.
+- Confirmed by the owner on 2026-12-20.
 
 ## D-070 — Read-through of §0–§3: number, type and state rules made exact where the document and the page disagreed
 
 - **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted · Changes P3, P5, NUM-04, NUM-07, NUM-08, NUM-10, NUM-11, TYPE-02, §1.6.2, §1.6.3 and §3.8
 - **Decision:**
   - **NUM-08.** Key figures and prose use a suffix with up to 3 significant digits, and trailing zeros after the decimal point are dropped (`−$1.2M`, not `−$1.20M`). An exact count that a provenance line or a sentence states as a count is written in full ("12,480 rows").
+    - Confirmed by the owner on 2026-12-20.
   - **NUM-10.** While motion is paused, a live timer shows whole minutes, rounded up so it never reads `0 min`, and updates once a minute.
   - **NUM-04.** Date and time columns align like numbers, right-aligned in tabular figures. Booleans and identifiers are text, aligned to the start.
   - **NUM-11.** A marker's glyph is hidden from screen readers. Its accessible name ("missing") is visually hidden text beside it, because `aria-label` does not name a plain element.
@@ -857,6 +860,7 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
 - **Date:** 2026-12-18 · **Stage:** 5 · **Status:** Accepted for the first version · Answers Q18 for the first version
 - **Decision:** §1.3 no longer lists the OS increased-contrast setting as supported. The product follows the reduced-motion setting. Its colors already meet §3.2.8 in both themes. A later version of this document may design for `prefers-contrast: more` and `forced-colors: active`.
 - **Reason:** §1.3 named the increased-contrast setting, but no token, rule or sample handled it. In forced-colors mode, parts drawn as backgrounds would disappear: swatches, progress fills and selection bars. Designing for these modes means new rules for every component, which is beyond a review stage. So the document now says plainly what the first version does not do, and Q18 records who owns the rest.
+- Confirmed by the owner on 2026-12-20.
 
 ## D-072 — Read-through of §4.0–§4.5: notices, menus, toggles, sorting and the samples made to agree
 
@@ -963,3 +967,10 @@ Status values: **Accepted** (in force) · **Assumption** (in force until confirm
     - The sheet menu stays inside its card at 320 px.
     - "About this page" says what moves without a Play button, as §5.2 does.
 - **Reason:** Every check passed while every code cell drew all its code on one line, in stage 4 and again at the first push of stage 5. The checks read files and cannot see a layout, and nobody had looked at the whole rendered page. Looking at it found the problems above. Two of them can be checked in the files, so they are. The others are layout, which §6.3 leaves to a person. An outline drawn inside the plot's edge ran through the axis labels, and sticky cells hid most of the outline on a wide table, so a keyboard user could not see what had focus.
+
+## D-075 — DESIGN.md is version 1.0
+
+- **Date:** 2026-12-20 · **Stage:** 5 · **Status:** Accepted
+- **Decision:** DESIGN.md carries version 1.0, as set in the stage 5 review. No rule, token or value changes.
+- **Reason:** Every section is complete and every open question has an answer. The number had no decision of its own, so this entry records it. Version 1.0 does not mean that everything has been tested: §6.3 lists what still needs a person, including screen readers, reduced motion, and the exported and printed report.
+- Confirmed by the owner on 2026-12-20.
