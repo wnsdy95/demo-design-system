@@ -2,7 +2,8 @@
  * tokens.css: the design tokens of DESIGN.md section 3, as CSS custom properties.
  *
  * DESIGN.md is the source of truth (D-006). Change a value there first, then
- * here, then run:  python3 -I scripts/check_tokens.py
+ * here, then run:  python3 -I scripts/check_tokens.py --write
+ * and then:        python3 -I scripts/check_tokens.py
  *
  * Themes (DESIGN.md §3.1): light on :root; dark from the OS preference, or
  * forced with <html data-theme="dark">; <html data-theme="light"> forces light.
@@ -29,7 +30,7 @@
 
   /* 3.2.3 Borders */
   --color-border-subtle: #E2E5E9;
-  --color-border-default: #858D97;
+  --color-border-default: #808892;
 
   /* 3.2.4 Interaction */
   --color-accent-fill: #4A44D4;
